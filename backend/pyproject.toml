@@ -1,0 +1,18 @@
+[project]
+name = "prm-aum-api"
+version = "0.1.0"
+description = "REST API template for a PRM/AUM website"
+requires-python = ">=3.12"
+dependencies = [
+  "Django>=6.0,<6.2",
+  "djangorestframework>=3.17,<4",
+  "django-cors-headers>=4.7,<5",
+  "drf-spectacular>=0.28,<1",
+  "djangorestframework-simplejwt>=5.5,<6",
+  "dj-database-url>=2.3,<4",
+  "Pillow>=11,<13",
+  "python-dotenv>=1.0,<2",
+]
+
+[tool.uv]
+package = false

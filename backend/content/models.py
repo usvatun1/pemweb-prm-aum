@@ -1,6 +1,16 @@
+import re
+
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
+
+# Nilai yang dianggap "belum tersedia": kosong atau isian sementara seperti "Xxx".
+PLACEHOLDER_RE = re.compile(r"^\s*x{2,}\s*$", re.IGNORECASE)
+
+
+def belum_tersedia(value):
+    return not (value or "").strip() or bool(PLACEHOLDER_RE.match(value))
 
 class Profil(models.Model):
     class Jenis(models.TextChoices):
@@ -22,6 +32,7 @@ class Profil(models.Model):
     alamat = models.TextField(blank=True)
     telepon = models.CharField(max_length=40, blank=True)
     email = models.EmailField(blank=True)
+    instagram = models.URLField(blank=True)
     jam_layanan = models.CharField(max_length=200, blank=True)
     gambar_utama = models.ImageField(upload_to="profil/", blank=True)
     angka_1_label = models.CharField(max_length=80, blank=True); angka_1_nilai = models.CharField(max_length=80, blank=True)
@@ -31,19 +42,50 @@ class Profil(models.Model):
     def __str__(self): return self.nama or "Profil (belum diisi)"
 
 class Pengurus(models.Model):
-    nama = models.CharField(max_length=180)
-    jabatan = models.CharField(max_length=120)
-    periode = models.CharField(max_length=40, blank=True)
+    # Bagian struktur mengikuti urutan lampiran SK kepengurusan.
+    class Tingkat(models.IntegerChoices):
+        PENASEHAT = 1, "Penasehat"
+        KETUA = 2, "Ketua"
+        SEKRETARIS_BENDAHARA = 3, "Sekretaris & bendahara"
+        ANGGOTA = 4, "Anggota"
+        SEKSI = 5, "Seksi"
+    nama = models.CharField(max_length=180, blank=True, help_text="Lengkap dengan gelar. Kosongkan atau isi Xxx bila nama belum tersedia.")
+    jabatan = models.CharField(max_length=120, help_text="Tulis seperti di SK, mis. Ketua, Sekretaris, atau Seksi Pendidikan. Jabatan yang sama dikelompokkan dan diberi nomor urut.")
+    tingkat = models.PositiveSmallIntegerField("bagian struktur", choices=Tingkat.choices, default=Tingkat.SEKSI, help_text="Bagian pada bagan struktur organisasi.")
+    periode = models.CharField(max_length=40, blank=True, help_text="Mis. Muktamar 48")
     foto = models.ImageField(upload_to="pengurus/", blank=True)
-    urutan = models.PositiveIntegerField(default=0)
-    class Meta: ordering = ["urutan", "nama"]
-    def __str__(self): return f"{self.nama} — {self.jabatan}"
+    urutan = models.PositiveIntegerField(default=0, help_text="Angka kecil tampil lebih dahulu; menentukan nomor urut dalam jabatan.")
+    class Meta: ordering = ["tingkat", "urutan", "id"]; verbose_name = "Pengurus"; verbose_name_plural = "Pengurus"
+    def __str__(self): return f"{self.jabatan} — {self.nama or 'nama belum tersedia'}"
+
+class AmalUsaha(models.Model):
+    class Bidang(models.TextChoices):
+        PENDIDIKAN = "pendidikan", "Pendidikan"
+        KESEHATAN = "kesehatan", "Kesehatan"
+        SOSIAL = "sosial", "Sosial"
+        EKONOMI = "ekonomi", "Ekonomi"
+        LAINNYA = "lainnya", "Lainnya"
+    nama = models.CharField(max_length=200, help_text="Isi Xxx bila nama unit belum tersedia.")
+    bidang = models.CharField(max_length=20, choices=Bidang.choices, default=Bidang.PENDIDIKAN)
+    jenis = models.CharField(max_length=120, blank=True, help_text="Mis. SD, SMP, klinik, panti asuhan, BMT.")
+    pimpinan = models.CharField("pimpinan unit", max_length=180, blank=True, help_text="Nama kepala/direktur unit.")
+    deskripsi = models.TextField(blank=True)
+    alamat = models.TextField(blank=True)
+    telepon = models.CharField(max_length=40, blank=True)
+    email = models.EmailField(blank=True)
+    situs = models.URLField("situs web", blank=True)
+    tahun_berdiri = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MinValueValidator(1900), MaxValueValidator(2100)])
+    foto = models.ImageField(upload_to="amal-usaha/", blank=True)
+    urutan = models.PositiveIntegerField(default=0, help_text="Angka kecil tampil lebih dahulu.")
+    class Meta: ordering = ["urutan", "nama", "id"]; verbose_name = "Amal usaha"; verbose_name_plural = "Amal usaha"
+    def __str__(self): return f"{self.nama} ({self.get_bidang_display()})"
 
 class Layanan(models.Model):
     nama = models.CharField(max_length=180)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
     ringkasan = models.CharField(max_length=300, blank=True)
     deskripsi = models.TextField(blank=True)
+    form_url = models.URLField(blank=True, verbose_name="Tautan formulir")
     gambar = models.ImageField(upload_to="layanan/", blank=True)
     urutan = models.PositiveIntegerField(default=0)
     class Meta: ordering = ["urutan", "nama"]
@@ -96,6 +138,15 @@ class TautanTerkait(models.Model):
     url = models.URLField()
     urutan = models.PositiveIntegerField(default=0)
     class Meta: ordering = ["urutan", "nama"]; verbose_name = "Tautan terkait"; verbose_name_plural = "Tautan terkait"
+    def __str__(self): return self.nama
+
+class Unduhan(models.Model):
+    nama = models.CharField(max_length=180)
+    keterangan = models.CharField(max_length=300, blank=True)
+    file = models.FileField(upload_to="unduhan/", blank=True)
+    url = models.URLField(blank=True, verbose_name="Tautan berkas")
+    urutan = models.PositiveIntegerField(default=0)
+    class Meta: ordering = ["urutan", "nama", "id"]; verbose_name = "Unduhan"; verbose_name_plural = "Unduhan"
     def __str__(self): return self.nama
 
 def unique_slug(model, value, exclude_pk=None):

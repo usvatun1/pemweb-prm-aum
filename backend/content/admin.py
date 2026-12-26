@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait
+from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait, AmalUsaha, Unduhan
 
 class SingletonAdmin(admin.ModelAdmin):
     def has_add_permission(self, request): return not Profil.objects.exists() and super().has_add_permission(request)
@@ -12,11 +12,17 @@ class ProfilAdmin(SingletonAdmin):
 
 @admin.register(Pengurus)
 class PengurusAdmin(admin.ModelAdmin):
-    list_display = ["nama", "jabatan", "periode", "urutan"]; search_fields = ["nama", "jabatan"]; list_filter = ["periode"]
+    list_display = ["jabatan", "nama", "tingkat", "periode", "urutan"]; list_editable = ["urutan"]
+    search_fields = ["nama", "jabatan"]; list_filter = ["tingkat", "periode"]
+
+@admin.register(AmalUsaha)
+class AmalUsahaAdmin(admin.ModelAdmin):
+    list_display = ["nama", "bidang", "jenis", "pimpinan", "telepon", "urutan"]; list_editable = ["urutan"]
+    search_fields = ["nama", "jenis", "alamat", "pimpinan"]; list_filter = ["bidang"]
 
 @admin.register(Layanan)
 class LayananAdmin(admin.ModelAdmin):
-    list_display = ["nama", "slug", "urutan"]; search_fields = ["nama"]; prepopulated_fields = {"slug": ("nama",)}
+    list_display = ["nama", "slug", "form_url", "urutan"]; search_fields = ["nama"]; prepopulated_fields = {"slug": ("nama",)}
 
 @admin.register(Berita)
 class BeritaAdmin(admin.ModelAdmin):
@@ -37,6 +43,11 @@ class PesanMasukAdmin(admin.ModelAdmin):
 class TautanAdmin(admin.ModelAdmin):
     list_display = ["nama", "url", "urutan"]; search_fields = ["nama"]
 
-admin.site.site_header = "Admin Website PRM/AUM"
-admin.site.site_title = "Admin PRM/AUM"
+@admin.register(Unduhan)
+class UnduhanAdmin(admin.ModelAdmin):
+    list_display = ["nama", "file", "url", "urutan"]; list_editable = ["urutan"]
+    search_fields = ["nama", "keterangan"]
+
+admin.site.site_header = "Admin Website PRM Jebres Timur"
+admin.site.site_title = "Admin PRM Jebres Timur"
 admin.site.index_title = "Pengelolaan konten"

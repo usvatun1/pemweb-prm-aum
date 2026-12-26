@@ -1,6 +1,70 @@
+"""Data awal pengurus PRM Jebres Timur.
+
+Sumber: Lampiran Surat Keputusan PCM Jebres Kota Surakarta No. 014/KEP/IV.0/A/2023 tentang
+Pimpinan Ranting Muhammadiyah Jebres Timur Cabang Muhammadiyah Jebres Kota Surakarta Periode
+Muktamar 48, ditetapkan di Surakarta 7 Jumadil Akhir 1445 H / 20 Desember 2023.
+Jabatan, nama, dan gelar ditulis persis seperti di SK; urutan dalam tiap jabatan mengikuti nomor di SK.
+"""
 from django.core.management.base import BaseCommand
+from django.db import transaction
+
+from content.models import AmalUsaha, Pengurus
+
+T = Pengurus.Tingkat
+SK_SUMBER = "SK PCM Jebres Kota Surakarta No. 014/KEP/IV.0/A/2023 (20 Desember 2023)"
+SK_PERIODE = "Muktamar 48"
+SK_PENGURUS = [
+    (T.PENASEHAT, "Penasehat", ["Ismadi Fuad Al-Fahmi, S.Ag.", "Drs. H. Sutrisno Al Habib, M.Pd.", "DR. H. Suharno, M.Pd."]),
+    (T.KETUA, "Ketua", ["Ngudi Rejo Widodo", "M. Gunawan Setyadi, S.Si. M.Si.", "Drs. H. Sunardi"]),
+    (T.SEKRETARIS_BENDAHARA, "Sekretaris", ["Aflakhul Adhim, S.Ak.", "Sumardi"]),
+    (T.SEKRETARIS_BENDAHARA, "Bendahara", ["Azhar Much. Akbar, SE.", "Budiman, SHI"]),
+    (T.ANGGOTA, "Anggota", ["Rochmad", "Ary Mursida", "Izzul Musthofa Zulfa", "Triyono", "Mahfudz"]),
+    (T.SEKSI, "Seksi Pendidikan", ["DR. H. Suharno, M.Pd.", "Anton Brury Rahmat Hidayat, ST. M.Ag.", "Ferry Firmansyah, Lc.", "Danang Sukocon, S.Pd."]),
+    (T.SEKSI, "Seksi Tabligh", ["Drs. H. Sutrisno Al Habib, M.Pd.", "Waluyo, S.Kar. M.Sn.", "Ikhwan, S.Ag."]),
+    (T.SEKSI, "Seksi Wakaf", ["Karjono", "M. Ridwan", "Mardiyono"]),
+    (T.SEKSI, "Seksi Ekonomi", ["Anggi Bitho, S.P.", "Suroto", "Suryanto"]),
+    (T.SEKSI, "Seksi PKU", ["Basuki, S.Kep.", "Drs. H. Sunardi", "Purwidodo, S.Ked"]),
+    (T.SEKSI, "Seksi Humas", ["Arief Nasrulloh, S.Sos", "Suryanto", "Taufiq", "Bambang"]),
+]
+KERANGKA_AUM = [AmalUsaha.Bidang.PENDIDIKAN, AmalUsaha.Bidang.KESEHATAN, AmalUsaha.Bidang.SOSIAL, AmalUsaha.Bidang.EKONOMI]
+
+
+def baris_pengurus(kerangka=False):
+    """Pengurus sesuai SK. Urutan naik 10 per orang dalam tiap bagian agar pengurus baru mudah disisipkan."""
+    baris, urutan = [], {}
+    for tingkat, jabatan, daftar in SK_PENGURUS:
+        for nama in daftar:
+            urutan[tingkat] = urutan.get(tingkat, 0) + 10
+            baris.append(Pengurus(tingkat=tingkat, jabatan=jabatan, nama="Xxx" if kerangka else nama,
+                                  periode="" if kerangka else SK_PERIODE, urutan=urutan[tingkat]))
+    return baris
+
 
 class Command(BaseCommand):
-    help = "Siapkan profil kosong untuk diisi setelah objek PRM/AUM dan sumber data terverifikasi."
-    def handle(self, *args, **options):
-        self.stdout.write(self.style.WARNING("Tidak ada data riil untuk di-seed. Pilih PRM/AUM dan isi konten dari sumber terverifikasi terlebih dahulu."))
+    help = (f"Isi susunan pengurus sesuai {SK_SUMBER}, hanya bila tabel pengurus masih kosong. "
+            "--kerangka: struktur yang sama dengan nama 'Xxx' (plus kerangka amal usaha); "
+            "--ganti: hapus semua pengurus yang ada (termasuk fotonya) lalu isi ulang.")
+
+    def add_arguments(self, parser):
+        parser.add_argument("--kerangka", action="store_true", help="Pakai nama 'Xxx' alih-alih nama di SK, dan buat kerangka amal usaha bila tabelnya kosong.")
+        parser.add_argument("--ganti", action="store_true", help="Hapus semua pengurus yang ada, termasuk fotonya, sebelum mengisi ulang.")
+
+    def handle(self, *args, kerangka=False, ganti=False, **options):
+        with transaction.atomic():
+            if ganti:
+                foto = [orang.foto for orang in Pengurus.objects.exclude(foto="")]
+                jumlah, _ = Pengurus.objects.all().delete()
+                transaction.on_commit(lambda: [f.storage.delete(f.name) for f in foto])
+                self.stdout.write(f"{jumlah} pengurus lama dihapus.")
+            if Pengurus.objects.exists():
+                self.stdout.write(self.style.WARNING("Tabel pengurus sudah berisi data, tidak ada yang ditambahkan. Pakai --ganti untuk menggantinya."))
+            else:
+                baru = Pengurus.objects.bulk_create(baris_pengurus(kerangka))
+                keterangan = "dengan nama 'Xxx'" if kerangka else f"sesuai {SK_SUMBER}"
+                self.stdout.write(self.style.SUCCESS(f"{len(baru)} pengurus dibuat {keterangan}."))
+            if kerangka:
+                if AmalUsaha.objects.exists():
+                    self.stdout.write("Amal usaha sudah berisi data, kerangka tidak ditambahkan.")
+                else:
+                    AmalUsaha.objects.bulk_create(AmalUsaha(nama="Xxx", bidang=bidang, urutan=i) for i, bidang in enumerate(KERANGKA_AUM, 1))
+                    self.stdout.write(self.style.SUCCESS(f"{len(KERANGKA_AUM)} kerangka amal usaha dibuat."))

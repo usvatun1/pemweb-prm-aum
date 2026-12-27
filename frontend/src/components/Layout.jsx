@@ -20,7 +20,7 @@ function Brand({ profile, sub }) {
   );
 }
 
-function Header({ profile }) {
+function Header({ profile, theme, onToggleTheme }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
@@ -34,23 +34,50 @@ function Header({ profile }) {
         <nav id="menu-utama" className={`menu${open ? ' is-open' : ''}`} aria-label="Menu utama">
           {MENU.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
         </nav>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'}
+          aria-pressed={theme === 'dark'}
+          title={theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
+        >
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={22} />
+        </button>
       </div>
     </header>
   );
 }
 
+function FooterIcon({ name, label }) {
+  const [spinKey, setSpinKey] = useState(0);
+  return (
+    <button
+      type="button"
+      className="footer-icon-button"
+      aria-label={`Putar ikon ${label}`}
+      title={`Putar ikon ${label}`}
+      onClick={() => setSpinKey(value => value + 1)}
+    >
+      <Icon key={spinKey} name={name} size={18} className={spinKey ? 'footer-icon-spin' : undefined} />
+    </button>
+  );
+}
+
 function Footer({ profile }) {
   const telepon = profile?.telepon || '';
+  const email = profile?.email?.trim() || 'prmjebrestimur@gmail.com';
+  const mapsAlamat = 'https://maps.app.goo.gl/m8vCLC5M9As9NB9T8';
   return (
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-brand">
           <Brand profile={profile} sub={profile?.organisasi_induk || profile?.jenis || 'Informasi organisasi'} />
           <ul className="footer-contact">
-            <li><Icon name="pin" size={18} /><span><Isi value={profile?.alamat} fallback="Alamat belum tersedia" /></span></li>
-            <li><Icon name="phone" size={18} /><span><Isi value={telepon} fallback="WhatsApp belum tersedia"><a href={`https://wa.me/${telepon.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp {telepon}</a></Isi></span></li>
-            <li><Icon name="mail" size={18} /><span><Isi value={profile?.email} fallback="Email belum tersedia"><a href={`mailto:${profile?.email}`}>{profile?.email}</a></Isi></span></li>
-            <li><Icon name="instagram" size={18} /><span><Isi value={profile?.instagram} fallback="Instagram belum tersedia"><a href={profile?.instagram} target="_blank" rel="noreferrer">@prm_jebres_timur</a></Isi></span></li>
+            <li><FooterIcon name="pin" label="alamat" /><span><Isi value={profile?.alamat} fallback="Alamat belum tersedia"><a className="footer-contact-link" href={mapsAlamat} target="_blank" rel="noreferrer">{profile?.alamat}</a></Isi></span></li>
+            <li><FooterIcon name="phone" label="WhatsApp" /><span><Isi value={telepon} fallback="WhatsApp belum tersedia"><a href={`https://wa.me/${telepon.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp {telepon}</a></Isi></span></li>
+            <li><FooterIcon name="mail" label="email" /><span><a className="footer-contact-link" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`} target="_blank" rel="noreferrer" aria-label={`Kirim email ke ${email}`}>{email}</a></span></li>
+            <li><FooterIcon name="instagram" label="Instagram" /><span><Isi value={profile?.instagram} fallback="Instagram belum tersedia"><a href={profile?.instagram} target="_blank" rel="noreferrer">@prm_jebres_timur</a></Isi></span></li>
           </ul>
         </div>
         <div>
@@ -81,11 +108,19 @@ function Footer({ profile }) {
 
 export function PublicLayout({ profile, links }) {
   const { pathname } = useLocation();
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('prm-theme') === 'dark' ? 'dark' : 'light'; }
+    catch { return 'light'; }
+  });
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('prm-theme', theme); } catch { /* Tema tetap aktif sampai halaman ditutup. */ }
+  }, [theme]);
   return (
     <>
       <a className="skip-link" href="#konten">Langsung ke konten</a>
-      <Header profile={profile} />
+      <Header profile={profile} theme={theme} onToggleTheme={() => setTheme(value => value === 'dark' ? 'light' : 'dark')} />
       <div id="konten"><Outlet /></div>
       <Footer profile={profile} />
     </>

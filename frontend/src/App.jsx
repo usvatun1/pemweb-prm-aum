@@ -14,7 +14,7 @@ function Card({ item, kind }) {
   const title = item.judul || item.nama || item.nama_kegiatan;
   const image = item.gambar_sampul || item.gambar;
   const target = kind === 'Berita' ? `/berita/${item.slug}` : `/layanan/${item.slug}`;
-  return <article className="card">{image ? <img className="card-image" src={image} alt="" /> : <div className="card-art"><span>{kind}</span></div>}<div className="card-body"><small>{item.tanggal_terbit ? new Date(item.tanggal_terbit).toLocaleDateString('id-ID', { dateStyle: 'long' }) : kind}</small><h3>{title}</h3><p>{item.ringkasan || item.keterangan || 'Informasi selengkapnya tersedia di halaman detail.'}</p>{kind === 'Layanan' && item.form_url && <a className="button button-green card-form-link" href={item.form_url} target="_blank" rel="noreferrer">Buka formulir ↗</a>}{item.slug && <Link to={target}>Baca selengkapnya →</Link>}</div></article>;
+  return <article className="card">{image ? <img className="card-image" src={image} alt="" /> : <div className="card-art"><span>{kind}</span></div>}<div className="card-body"><small>{item.tanggal_terbit ? new Date(item.tanggal_terbit).toLocaleDateString('id-ID', { dateStyle: 'long' }) : kind}</small><h3>{title}</h3><p>{item.ringkasan || item.keterangan || 'Informasi selengkapnya tersedia di halaman detail.'}</p>{kind === 'Layanan' && item.form_url && <a className="button button-green card-form-link" href={item.form_url} target="_blank" rel="noreferrer">Buka formulir ↗</a>}{item.slug && <Link to={target}>Baca selengkapnya →</Link>}{kind === 'Berita' && item.source_url && <a className="text-link" href={item.source_url} target="_blank" rel="noreferrer">Baca sumber berita ↗</a>}</div></article>;
 }
 function Cards({ data, loading, error, kind }) { const items = rows(data); return loading || error || !items.length ? <Status loading={loading} error={error} /> : <div className="cards">{items.map(item => <Card key={item.id} item={item} kind={kind} />)}</div>; }
 function ServiceLinks({ data, loading, error }) {
@@ -34,7 +34,7 @@ function Home({ profile }) {
 }
 function ProfilePage({ profile, loading, error }) {
   if (loading || error || !profile) return <SimplePage title="Profil organisasi" eyebrow="TENTANG KAMI"><Status loading={loading} error={error} empty="Profil belum diisi. Pengurus dapat melengkapinya melalui admin." /><PengurusRingkas /></SimplePage>;
-  return <SimplePage title={profile.nama || 'Profil organisasi'} eyebrow={profile.jenis || 'TENTANG KAMI'}><div className="content-panel"><h2>Tentang</h2><p>{profile.tentang || 'Belum tersedia.'}</p><h2>Sejarah</h2><p>{profile.sejarah || 'Belum tersedia.'}</p><h2>Visi</h2><p>{profile.visi || 'Belum tersedia.'}</p><h2>Misi</h2>{profile.misi ? <ul>{profile.misi.split('\n').filter(Boolean).map((item,i)=><li key={i}>{item}</li>)}</ul> : <p>Belum tersedia.</p>}{profile.alamat ? <div><h2>Alamat</h2><p>{profile.alamat}</p></div> : null}</div><PengurusRingkas /></SimplePage>;
+  return <SimplePage title="Profil Organisasi" eyebrow={profile.jenis || 'TENTANG KAMI'}><div className="content-panel"><h2>Tentang</h2><p>{profile.tentang || 'Belum tersedia.'}</p><h2>Sejarah</h2><p>{profile.sejarah || 'Belum tersedia.'}</p><h2>Visi</h2><p>{profile.visi || 'Belum tersedia.'}</p><h2>Misi</h2>{profile.misi ? <ul>{profile.misi.split('\n').filter(Boolean).map((item,i)=><li key={i}>{item}</li>)}</ul> : <p>Belum tersedia.</p>}{profile.alamat ? <div><h2>Alamat</h2><p>{profile.alamat}</p></div> : null}</div><PengurusRingkas /></SimplePage>;
 }
 function Listing({ title, eyebrow, kind, endpoint }) {
   // Layanan dimuat sekaligus sehingga disaring langsung di browser; berita dicari lewat server setelah jeda ketik singkat.
@@ -65,8 +65,27 @@ function Listing({ title, eyebrow, kind, endpoint }) {
     {siap && result.data?.next && <p className="muted">Hasil dibatasi per halaman. Gunakan pencarian untuk menemukan berita lainnya.</p>}
   </SimplePage>;
 }
-function Detail({ kind, endpoint }) { const { slug } = useParams(); const result = useApi(`${endpoint}${encodeURIComponent(slug)}/`); const item = result.data; return <SimplePage title={item?.judul || item?.nama || 'Detail informasi'} eyebrow={kind.toUpperCase()} crumbs={[[endpoint.replace(/\/$/, ''), kind]]}>{result.loading || result.error || !item ? <Status loading={result.loading} error={result.error} empty="Informasi tidak ditemukan."/> : <article className="content-panel">{(item.gambar_sampul || item.gambar) && <img className="detail-image" src={item.gambar_sampul || item.gambar} alt=""/>}<p>{item.tanggal_terbit && new Date(item.tanggal_terbit).toLocaleDateString('id-ID',{dateStyle:'long'})}</p><p>{item.isi || item.deskripsi || item.ringkasan}</p>{kind === 'Layanan' && item.form_url && <a className="button button-green" href={item.form_url} target="_blank" rel="noreferrer">Buka formulir ↗</a>}</article>}</SimplePage>; }
-function Agenda() { const future=useApi('/agenda/?waktu=akan-datang'); const past=useApi('/agenda/?waktu=selesai'); const list=(title,result)=> <div className="content-panel"><h2>{title}</h2>{result.loading || result.error ? <Status {...result}/> : rows(result.data).length ? rows(result.data).map(item=><article className="agenda-item" key={item.id}><h3>{item.nama_kegiatan}</h3><p>{new Date(item.waktu_mulai).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'})}{item.tempat && ` · ${item.tempat}`}</p>{item.keterangan && <p>{item.keterangan}</p>}</article>) : <p>Belum ada agenda.</p>}</div>; return <SimplePage title="Agenda kegiatan" eyebrow="JADWAL"><div className="agenda-columns">{list('Akan datang',future)}{list('Sudah terlaksana',past)}</div></SimplePage>; }
+function Detail({ kind, endpoint }) { const { slug } = useParams(); const result = useApi(`${endpoint}${encodeURIComponent(slug)}/`); const item = result.data; return <SimplePage title={item?.judul || item?.nama || 'Detail informasi'} eyebrow={kind.toUpperCase()}>{result.loading || result.error || !item ? <Status loading={result.loading} error={result.error} empty="Informasi tidak ditemukan."/> : <article className="content-panel">{(item.gambar_sampul || item.gambar) && <img className="detail-image" src={item.gambar_sampul || item.gambar} alt=""/>}<p>{item.tanggal_terbit && new Date(item.tanggal_terbit).toLocaleDateString('id-ID',{dateStyle:'long'})}</p><p>{item.isi || item.deskripsi || item.ringkasan}</p>{kind === 'Layanan' && item.form_url && <a className="button button-green" href={item.form_url} target="_blank" rel="noreferrer">Buka formulir ↗</a>}{kind === 'Berita' && item.source_url && <a className="button button-green" href={item.source_url} target="_blank" rel="noreferrer">Baca artikel asli ↗</a>}</article>}</SimplePage>; }
+function Agenda() {
+  const future = useApi('/agenda/?waktu=akan-datang');
+  const past = useApi('/agenda/?waktu=selesai');
+  const mendatang = rows(future.data);
+  const lampau = rows(past.data);
+  const list = (title, result, items, lampauSelesai = false) => <section className="agenda-section">
+    <h2 className="agenda-section-title">{title}</h2>
+    {result.loading || result.error ? <Status {...result}/> : items.length ? <div className="agenda-cards">{items.map(item => {
+      const waktu = new Date(item.waktu_mulai);
+      const adaJam = waktu.getHours() !== 0 || waktu.getMinutes() !== 0;
+      const tanggal = adaJam ? waktu.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) : waktu.toLocaleDateString('id-ID', { dateStyle: 'full' });
+      const mapsUrl = item.tempat ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.tempat}, Jebres, Surakarta`)}` : '';
+      return <article className={`agenda-card${lampauSelesai ? ' agenda-card-past' : ''}`} key={item.id}>
+        <div className="agenda-date"><b>{String(waktu.getDate()).padStart(2, '0')}</b><span>{waktu.toLocaleDateString('id-ID', { month: 'short' })}</span><small>{waktu.getFullYear()}</small></div>
+        <div className="agenda-card-copy"><h3>{item.nama_kegiatan}</h3><p className="agenda-card-meta"><span>{tanggal}</span>{item.tempat && <><span aria-hidden="true">·</span><a className="text-link" href={mapsUrl} target="_blank" rel="noreferrer">{item.tempat}</a></>}</p>{item.keterangan && <p className="agenda-card-note">{item.keterangan}</p>}</div>
+      </article>;
+    })}</div> : <p className="agenda-empty">Belum ada agenda {lampauSelesai ? 'yang sudah terlaksana' : 'mendatang'}.</p>}
+  </section>;
+  return <SimplePage title="Agenda kegiatan" eyebrow="JADWAL"><div className="agenda-columns">{list('Akan datang', future, mendatang)}{list('Sudah terlaksana', past, lampau, true)}</div></SimplePage>;
+}
 function NotFound() { return <SimplePage title="Halaman tidak ditemukan" eyebrow="404"><Link className="button button-green" to="/">Kembali ke beranda</Link></SimplePage>; }
 export default function App() {
   const profileState = useApi('/profil/');

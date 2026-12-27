@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django import forms
 from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait, AmalUsaha, Unduhan
 
 class SingletonAdmin(admin.ModelAdmin):
@@ -18,6 +19,7 @@ class PengurusAdmin(admin.ModelAdmin):
 @admin.register(AmalUsaha)
 class AmalUsahaAdmin(admin.ModelAdmin):
     list_display = ["nama", "bidang", "jenis", "pimpinan", "telepon", "urutan"]; list_editable = ["urutan"]
+    fields = ["nama", "bidang", "jenis", "pimpinan", "deskripsi", "alamat", "maps_url", "telepon", "email", "situs", "tahun_berdiri", "foto", "urutan"]
     search_fields = ["nama", "jenis", "alamat", "pimpinan"]; list_filter = ["bidang"]
 
 @admin.register(Layanan)
@@ -27,9 +29,25 @@ class LayananAdmin(admin.ModelAdmin):
 @admin.register(Berita)
 class BeritaAdmin(admin.ModelAdmin):
     list_display = ["judul", "status", "tanggal_terbit"]; search_fields = ["judul", "isi"]; list_filter = ["status"]; date_hierarchy = "tanggal_terbit"; prepopulated_fields = {"slug": ("judul",)}
+    fields = ["judul", "slug", "ringkasan", "isi", "source_url", "gambar_sampul", "tanggal_terbit", "status"]
 
 @admin.register(Agenda)
 class AgendaAdmin(admin.ModelAdmin):
+    class Form(forms.ModelForm):
+        waktu_mulai = forms.DateTimeField(
+            input_formats=["%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S"],
+            widget=forms.DateTimeInput(
+                attrs={"type": "datetime-local"},
+                format="%Y-%m-%dT%H:%M",
+            ),
+            help_text="Pilih tanggal dan jam melalui kontrol kalender/jam.",
+        )
+
+        class Meta:
+            model = Agenda
+            fields = "__all__"
+
+    form = Form
     list_display = ["nama_kegiatan", "waktu_mulai", "tempat"]; search_fields = ["nama_kegiatan", "tempat"]; list_filter = ["waktu_mulai"]
 
 @admin.register(PesanMasuk)

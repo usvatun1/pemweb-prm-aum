@@ -1,0 +1,55 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}Panel Pengelola | {{ site_title|default:_('Django site admin') }}{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block content %}
+  <div class="admin-dashboard">
+    <section class="admin-welcome">
+      <div class="admin-welcome-copy">
+        <span class="admin-kicker">PANEL PENGELOLA</span>
+        <h1>Halo, {{ user.get_short_name|default:user.username }}</h1>
+        <p>Kelola informasi, kegiatan, dan layanan PRM Jebres Timur dari satu tempat.</p>
+        <a class="admin-welcome-link" href="{{ frontend_url }}/" target="_blank" rel="noopener">Lihat situs publik <span aria-hidden="true">↗</span></a>
+      </div>
+      <img class="admin-welcome-mark" src="{% static 'content/muhammadiyah.svg' %}" alt="" aria-hidden="true">
+    </section>
+
+    <section class="admin-quick" aria-labelledby="admin-quick-title">
+      <div class="admin-section-heading"><span>MENU UTAMA</span><h2 id="admin-quick-title">Akses cepat</h2></div>
+      <div class="admin-quick-grid">
+        <a class="admin-quick-card" href="{% url 'admin:content_berita_changelist' %}"><span class="admin-quick-icon">B</span><span><b>Berita</b><small>Kelola kabar terbaru</small></span><i aria-hidden="true">↗</i></a>
+        <a class="admin-quick-card" href="{% url 'admin:content_agenda_changelist' %}"><span class="admin-quick-icon">A</span><span><b>Agenda</b><small>Atur jadwal kegiatan</small></span><i aria-hidden="true">↗</i></a>
+        <a class="admin-quick-card" href="{% url 'admin:content_amalusaha_changelist' %}"><span class="admin-quick-icon">AU</span><span><b>Amal usaha</b><small>Kelola unit dan masjid</small></span><i aria-hidden="true">↗</i></a>
+        <a class="admin-quick-card" href="{% url 'admin:content_pengurus_changelist' %}"><span class="admin-quick-icon">P</span><span><b>Kepengurusan</b><small>Atur nama dan jabatan</small></span><i aria-hidden="true">↗</i></a>
+        <a class="admin-quick-card" href="{% url 'admin:content_profil_changelist' %}"><span class="admin-quick-icon">PR</span><span><b>Profil</b><small>Informasi organisasi</small></span><i aria-hidden="true">↗</i></a>
+      </div>
+    </section>
+
+    {% if app_list %}
+      <section class="admin-apps" aria-labelledby="admin-apps-title">
+        <div class="admin-section-heading"><span>SEMUA DATA</span><h2 id="admin-apps-title">Bagian pengelolaan</h2></div>
+        <div class="admin-app-grid">
+          {% for app in app_list %}
+            <article class="admin-app-card">
+              <h3>{{ app.name }}</h3>
+              <div class="admin-model-list">
+                {% for model in app.models %}
+                  <div class="admin-model-row">
+                    <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                    <span>
+                      {% if model.add_url %}<a class="admin-model-add" href="{{ model.add_url }}" aria-label="Tambah {{ model.name }}">Tambah</a>{% endif %}
+                      {% if model.admin_url %}<a class="admin-model-open" href="{{ model.admin_url }}" aria-label="Kelola {{ model.name }}">Buka</a>{% endif %}
+                    </span>
+                  </div>
+                {% endfor %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <p class="admin-empty">Akun ini belum memiliki akses ke bagian pengelolaan.</p>
+    {% endif %}
+  </div>
+{% endblock %}

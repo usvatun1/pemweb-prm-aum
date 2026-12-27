@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'content/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <a class="admin-brand-logo" href="{% url 'admin:index' %}" aria-label="Panel utama"><img src="{% static 'content/muhammadiyah.svg' %}" alt=""></a>
+  <div class="admin-brand-copy">
+    <h1 id="site-name"><a href="{% url 'admin:index' %}">PRM Jebres Timur</a></h1>
+    <span>Panel pengelola</span>
+  </div>
+{% endblock %}

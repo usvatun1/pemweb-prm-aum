@@ -29,7 +29,7 @@ class PengurusSerializer(serializers.ModelSerializer, AbsoluteImageMixin):
 class AmalUsahaSerializer(serializers.ModelSerializer, AbsoluteImageMixin):
     foto = serializers.SerializerMethodField()
     bidang_label = serializers.CharField(source="get_bidang_display", read_only=True)
-    class Meta: model = AmalUsaha; fields = ["id", "nama", "bidang", "bidang_label", "jenis", "pimpinan", "deskripsi", "alamat", "telepon", "email", "situs", "tahun_berdiri", "foto", "urutan"]
+    class Meta: model = AmalUsaha; fields = ["id", "nama", "bidang", "bidang_label", "jenis", "pimpinan", "deskripsi", "alamat", "maps_url", "telepon", "email", "situs", "tahun_berdiri", "foto", "urutan"]
     def get_foto(self, obj): return self.absolute_image(obj.foto)
 
 class LayananSerializer(serializers.ModelSerializer, AbsoluteImageMixin):
@@ -105,7 +105,7 @@ class PengurusKelolaSerializer(FotoKelolaMixin, serializers.ModelSerializer):
 
 class AmalUsahaKelolaSerializer(FotoKelolaMixin, serializers.ModelSerializer):
     bidang_label = serializers.CharField(source="get_bidang_display", read_only=True)
-    class Meta: model = AmalUsaha; fields = ["id", "nama", "bidang", "bidang_label", "jenis", "pimpinan", "deskripsi", "alamat", "telepon", "email", "situs", "tahun_berdiri", "foto", "hapus_foto", "urutan"]
+    class Meta: model = AmalUsaha; fields = ["id", "nama", "bidang", "bidang_label", "jenis", "pimpinan", "deskripsi", "alamat", "maps_url", "telepon", "email", "situs", "tahun_berdiri", "foto", "hapus_foto", "urutan"]
 
 # ---------- Akun & akses admin ----------
 

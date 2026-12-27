@@ -16,6 +16,7 @@ export const infoBidang = key => BIDANG_AUM.find(b => b.key === key) || BIDANG_A
 function KartuUnit({ unit }) {
   const bidang = infoBidang(unit.bidang);
   const kontak = [unit.telepon, unit.email].filter(value => !isKosong(value));
+  const mapsUrl = unit.maps_url || (unit.alamat ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(unit.alamat)}` : '');
   return (
     <article className={`unit${isKosong(unit.nama) ? ' is-kosong' : ''}`} data-bidang={bidang.key}>
       <div className="unit-media">
@@ -30,7 +31,7 @@ function KartuUnit({ unit }) {
         <p className="unit-deskripsi"><Isi value={unit.deskripsi} fallback="Deskripsi unit belum tersedia." /></p>
         <dl className="unit-meta">
           <div><dt><Icon name="user" size={16} /><span className="sr-only">Pimpinan unit</span></dt><dd><Isi value={unit.pimpinan} fallback="Pimpinan unit belum tersedia" /></dd></div>
-          <div><dt><Icon name="pin" size={16} /><span className="sr-only">Alamat</span></dt><dd><Isi value={unit.alamat} fallback="Alamat belum tersedia" /></dd></div>
+          <div><dt><Icon name="pin" size={16} /><span className="sr-only">Alamat</span></dt><dd>{!isKosong(unit.alamat) ? <a className="unit-alamat" href={mapsUrl} target="_blank" rel="noreferrer">{unit.alamat}</a> : <Isi value={unit.alamat} fallback="Alamat belum tersedia" />}</dd></div>
           <div><dt><Icon name="phone" size={16} /><span className="sr-only">Kontak</span></dt><dd>{kontak.length ? kontak.join(' · ') : <span className="kosong">Kontak belum tersedia</span>}</dd></div>
         </dl>
         {!isKosong(unit.situs) && <a className="text-link" href={unit.situs} target="_blank" rel="noreferrer">Kunjungi situs <Icon name="external" size={14} /></a>}

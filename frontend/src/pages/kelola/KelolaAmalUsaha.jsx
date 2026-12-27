@@ -14,6 +14,7 @@ const FIELDS_AUM = [
   { name: 'pimpinan', label: 'Pimpinan unit', maxLength: 180, hint: 'Nama kepala/direktur.' },
   { name: 'tahun_berdiri', label: 'Tahun berdiri', type: 'number', min: 1900, max: 2100 },
   { name: 'alamat', label: 'Alamat', type: 'textarea', rows: 2, wide: true },
+  { name: 'maps_url', label: 'Tautan Google Maps', type: 'url', placeholder: 'https://maps.app.goo.gl/...', wide: true, hint: 'Kosongkan untuk membuat tautan pencarian dari alamat.' },
   { name: 'telepon', label: 'Telepon', type: 'tel', maxLength: 40 },
   { name: 'email', label: 'Email', type: 'email' },
   { name: 'situs', label: 'Situs web', type: 'url', placeholder: 'https://', wide: true },

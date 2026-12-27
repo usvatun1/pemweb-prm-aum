@@ -7,6 +7,11 @@
     <link rel="icon" type="image/svg+xml" href="/muhammadiyah.svg" />
     <title>PRM Jebres Timur — Informasi Organisasi</title>
     <meta name="description" content="Informasi Pimpinan Ranting Muhammadiyah Jebres Timur, Kota Surakarta." />
+    <script>
+      try {
+        if (localStorage.getItem('prm-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch { /* Theme preference is optional when storage is unavailable. */ }
+    </script>
   </head>
   <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>

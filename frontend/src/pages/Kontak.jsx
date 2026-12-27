@@ -39,14 +39,6 @@ function InfoKontak({ profile }) {
           ))}
         </ul>
       </div>
-      <div className="alur">
-        <h3>Ke mana pesan Anda pergi?</h3>
-        <ol>
-          <li><b>Kirim formulir</b><span>Isi nama, email, subjek, dan pesan.</span></li>
-          <li><b>Tersimpan di sistem</b><span>Pesan masuk ke kotak pesan panel admin.</span></li>
-          <li><b>Ditindaklanjuti</b><span>Admin membaca dan membalas ke email Anda.</span></li>
-        </ol>
-      </div>
     </aside>
   );
 }

@@ -8,4 +8,9 @@ __pycache__/
 .venv/
 db.sqlite3
 media/
+!backend/media/
+!backend/media/amal-usaha/
+!backend/media/amal-usaha/*.jpeg
+!backend/media/berita/
+!backend/media/berita/*.png
 staticfiles/

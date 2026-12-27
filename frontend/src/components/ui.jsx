@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 
 const PLACEHOLDER = /^\s*x{2,}\s*$/i;
@@ -36,17 +35,17 @@ export function Avatar({ src, name, size = 56 }) {
 }
 
 /** Banner judul halaman dengan gradasi samudra → zamrud dan motif sinar. */
-export function PageHeader({ eyebrow, title, lead, crumbs = [], children }) {
+export function PageHeader({ eyebrow, title, lead, children }) {
+  const kataJudul = typeof title === 'string' ? title.trim().split(/\s+/) : [];
+  const batasJudul = Math.ceil(kataJudul.length / 2);
+  const judulDuaWarna = kataJudul.length > 1
+    ? <><span>{kataJudul.slice(0, batasJudul).join(' ')}</span>{' '}<span className="judul-aksen">{kataJudul.slice(batasJudul).join(' ')}</span></>
+    : kataJudul.length === 1 ? <span className="judul-satu">{title}</span> : title;
   return (
     <section className="banner">
       <div className="banner-inner">
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <Link to="/">Beranda</Link>
-          {crumbs.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
-          <span aria-current="page">{title}</span>
-        </nav>
         {eyebrow && <span className="banner-eyebrow">{eyebrow}</span>}
-        <h1>{title}</h1>
+        <h1>{judulDuaWarna}</h1>
         {lead && <p className="banner-lead">{lead}</p>}
         {children && <div className="banner-extra">{children}</div>}
       </div>
@@ -54,8 +53,8 @@ export function PageHeader({ eyebrow, title, lead, crumbs = [], children }) {
   );
 }
 
-export function SimplePage({ title, eyebrow, crumbs, children }) {
-  return <><PageHeader eyebrow={eyebrow} title={title} crumbs={crumbs} /><main className="page">{children}</main></>;
+export function SimplePage({ title, eyebrow, children }) {
+  return <><PageHeader eyebrow={eyebrow} title={title} /><main className="page">{children}</main></>;
 }
 
 export function Notice({ tone = 'info', title, children }) {

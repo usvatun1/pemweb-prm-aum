@@ -1,0 +1,16 @@
+name: Cek Commit
+
+# Menjalankan action setiap kali ada push ke branch manapun
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Mengambil kode dari repository
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      # Contoh perintah sederhana yang dijalankan
+      - name: Jalankan tes sederhana
+        run: echo "Commit berhasil dicek oleh GitHub Actions!"

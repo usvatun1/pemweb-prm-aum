@@ -83,6 +83,7 @@ function Bagan({ baris }) {
           className={[
             'bagan-baris',
             t.id === 1 && 'bagan-penasehat',
+            t.id === 3 && 'bagan-sekretaris-bendahara',
             baris[i - 1]?.id === 1 && 'bagan-setelah-penasehat',
             t.grup.length % 2 === 1 && 'bagan-ganjil', // kartu tengahnya tepat di bawah batang
             t.grup.length === 1 && 'bagan-tunggal',
@@ -125,14 +126,15 @@ export default function Kepengurusan({ profile }) {
   return (
     <>
       <PageHeader
+        className="banner-compact-bottom"
         eyebrow="Struktur organisasi"
         title="Kepengurusan"
-        lead={`Susunan pimpinan ${profile?.nama || 'organisasi'} beserta nama dan jabatan setiap pengurus.`}
+        lead={`Susunan kepengurusan ${profile?.nama || 'organisasi'} beserta nama dan jabatan setiap pengurus.`}
       >
         <span className="banner-chip"><Icon name="calendar" size={16} />{periode ? `Periode ${periode}` : 'Periode belum tersedia'}</span>
         <span className="banner-chip"><Icon name="sitemap" size={16} />{list.length ? `${jumlahJabatan} jabatan` : 'Jabatan belum terisi'}</span>
       </PageHeader>
-      <main className="page">
+      <main className="page page-compact-top">
         {loading ? <MemuatBagan /> : (
           <>
             {error
@@ -146,7 +148,7 @@ export default function Kepengurusan({ profile }) {
             )}
             {seksi.length > 0 && (
               <section className="seksi" aria-labelledby="judul-seksi-seksi">
-                <div className="judul-seksi"><div><span className="eyebrow">Pembantu pimpinan</span><h2 id="judul-seksi-seksi">Seksi-seksi</h2></div></div>
+                <div className="judul-seksi"><div><span className="eyebrow">Unsur pelaksana</span><h2 id="judul-seksi-seksi">Seksi-seksi</h2></div></div>
                 <div className="grid-kelompok">{seksi.map(g => <KartuKelompok key={g.kunci} grup={g} />)}</div>
               </section>
             )}

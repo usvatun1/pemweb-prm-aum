@@ -56,13 +56,14 @@ export default function AmalUsaha({ profile }) {
   return (
     <>
       <PageHeader
+        className="banner-compact-bottom"
         eyebrow="Amal Usaha Muhammadiyah"
         title="Amal usaha & lembaga"
         lead={`Unit pelayanan di lingkungan ${profile?.nama || 'organisasi ini'} — pendidikan, kesehatan, sosial, dan ekonomi.`}
       >
         <span className="banner-chip"><Icon name="building" size={16} />{list.length ? `${list.length} unit terdata` : 'Jumlah unit belum tersedia'}</span>
       </PageHeader>
-      <main className="page">
+      <main className="page page-compact-top">
         <section className="aum-intro">
           <div>
             <span className="eyebrow">Tentang AUM</span>

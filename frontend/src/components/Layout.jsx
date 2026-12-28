@@ -14,7 +14,7 @@ function Brand({ profile, sub }) {
       <span className="brand-mark"><img src="/muhammadiyah.svg" alt="" /></span>
       <span className="brand-text">
         <b>{profile?.nama_singkat || profile?.nama || 'PRM Jebres Timur'}</b>
-        <small>{sub}</small>
+        {sub && <small>{sub}</small>}
       </span>
     </Link>
   );
@@ -65,19 +65,19 @@ function FooterIcon({ name, label }) {
 }
 
 function Footer({ profile }) {
-  const telepon = profile?.telepon || '';
   const email = profile?.email?.trim() || 'prmjebrestimur@gmail.com';
-  const mapsAlamat = 'https://maps.app.goo.gl/m8vCLC5M9As9NB9T8';
+  const alamatFooter = 'Jl. Ki Hajar Dewantara No.61, Jebres, Kec. Jebres, Kota Surakarta, Jawa Tengah 57126';
+  const mapsAlamat = 'https://www.google.com/maps/place/Masjid+Syukur/@-7.5553649,110.85903,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a171cc4e8272f:0x94d921325c5b2a6f!8m2!3d-7.5553649!4d110.85903!16s%2Fg%2F11b6v645v7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D';
   return (
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-brand">
-          <Brand profile={profile} sub={profile?.organisasi_induk || profile?.jenis || 'Informasi organisasi'} />
+          <Brand profile={profile} />
           <ul className="footer-contact">
-            <li><FooterIcon name="pin" label="alamat" /><span><Isi value={profile?.alamat} fallback="Alamat belum tersedia"><a className="footer-contact-link" href={mapsAlamat} target="_blank" rel="noreferrer">{profile?.alamat}</a></Isi></span></li>
-            <li><FooterIcon name="phone" label="WhatsApp" /><span><Isi value={telepon} fallback="WhatsApp belum tersedia"><a href={`https://wa.me/${telepon.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp {telepon}</a></Isi></span></li>
+            <li><FooterIcon name="pin" label="alamat" /><span><a className="footer-contact-link" href={mapsAlamat} target="_blank" rel="noreferrer">{alamatFooter}</a></span></li>
+            <li><FooterIcon name="phone" label="telepon" /><span><span className="footer-contact-link footer-phone-text">083866255728</span></span></li>
             <li><FooterIcon name="mail" label="email" /><span><a className="footer-contact-link" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`} target="_blank" rel="noreferrer" aria-label={`Kirim email ke ${email}`}>{email}</a></span></li>
-            <li><FooterIcon name="instagram" label="Instagram" /><span><Isi value={profile?.instagram} fallback="Instagram belum tersedia"><a href={profile?.instagram} target="_blank" rel="noreferrer">@prm_jebres_timur</a></Isi></span></li>
+            <li><FooterIcon name="instagram" label="Instagram" /><span><a className="footer-contact-link" href="https://www.instagram.com/prm_jebres_timur/" target="_blank" rel="noreferrer">@prm_jebres_timur</a></span></li>
           </ul>
         </div>
         <div>
@@ -91,16 +91,15 @@ function Footer({ profile }) {
         <div>
           <h2>Tautan Persyarikatan</h2>
           <ul className="footer-links">
-            <li><a href="https://muhammadiyah.or.id/" target="_blank" rel="noreferrer">Pimpinan Pusat Muhammadiyah <Icon name="external" size={14} /></a></li>
-            <li><a href="https://muhammadiyahjateng.or.id/" target="_blank" rel="noreferrer">Pimpinan Wilayah Muhammadiyah Jawa Tengah <Icon name="external" size={14} /></a></li>
-            <li><a href="https://muhammadiyahjateng.or.id/pimpinan-daerah-muhammadiyah-kota-surakarta/" target="_blank" rel="noreferrer">Pimpinan Daerah Muhammadiyah Kota Surakarta <Icon name="external" size={14} /></a></li>
+            <li><a className="footer-external-link" href="https://muhammadiyah.or.id/" target="_blank" rel="noreferrer">Pimpinan Pusat Muhammadiyah <Icon name="external" size={14} /></a></li>
+            <li><a className="footer-external-link" href="https://muhammadiyahjateng.or.id/" target="_blank" rel="noreferrer">Pimpinan Wilayah Muhammadiyah Jawa Tengah <Icon name="external" size={14} /></a></li>
+            <li><a className="footer-external-link" href="https://muhammadiyahjateng.or.id/pimpinan-daerah-muhammadiyah-kota-surakarta/" target="_blank" rel="noreferrer">Pimpinan Daerah Muhammadiyah Kota Surakarta <Icon name="external" size={14} /></a></li>
           </ul>
         </div>
       </div>
       <div className="footer-bottom">
         <p>Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework, bukan website resmi PRM Jebres Timur.</p>
-        <p className="logo-attribution">Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via Wikimedia Commons, lisensi CC BY-SA 4.0.</p>
-        <p>© {new Date().getFullYear()} {profile?.nama || 'Website PRM/AUM'}</p>
+        <p className="logo-attribution">Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, melalui <a href="https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg" target="_blank" rel="noreferrer">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
       </div>
     </footer>
   );

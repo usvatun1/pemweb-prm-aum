@@ -4,6 +4,9 @@ import Icon from '../components/Icon.jsx';
 import { Field, Isi, Notice, PageHeader } from '../components/ui.jsx';
 
 const KOSONG = { nama: '', email: '', subjek: '', pesan: '', situs_web: '' };
+const ALAMAT = 'Jl. Ki Hajar Dewantara No.61, Jebres, Kec. Jebres, Kota Surakarta, Jawa Tengah 57126';
+const PETA_ALAMAT = 'https://www.google.com/maps?cid=10725640487741106799&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAF';
+const TELEPON = '083866255728';
 const TOPIK = ['Informasi umum', 'Kerja sama', 'Kritik & saran', 'Amal usaha', 'Lainnya'];
 const MIN = 20;
 const MAKS = 3000;
@@ -19,26 +22,27 @@ function validasi(nilai) {
   return galat;
 }
 
-function InfoKontak({ profile }) {
-  const telepon = profile?.telepon || '';
-  const whatsapp = telepon.replace(/\D/g, '');
+function InfoKontak({ profile, petaEmbed, petaLink }) {
   const baris = [
-    ['pin', 'Alamat', <Isi key="a" value={profile?.alamat} />],
-    ['phone', 'WhatsApp', <Isi key="t" value={telepon}><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">{telepon}</a></Isi>],
+    ['pin', 'Alamat', <a key="a" href={PETA_ALAMAT} target="_blank" rel="noreferrer">{ALAMAT}</a>],
+    ['phone', 'Telepon', <span key="t">{TELEPON}</span>],
     ['mail', 'Email', <Isi key="e" value={profile?.email}><a href={`mailto:${profile?.email}`}>{profile?.email}</a></Isi>],
-    ['external', 'Instagram', <Isi key="i" value={profile?.instagram}><a href={profile?.instagram} target="_blank" rel="noreferrer">@prm_jebres_timur</a></Isi>],
-    ['clock', 'Jam layanan', <Isi key="j" value={profile?.jam_layanan} />],
+    ['instagram', 'Instagram', <Isi key="i" value={profile?.instagram}><a href={profile?.instagram} target="_blank" rel="noreferrer">@prm_jebres_timur</a></Isi>],
   ];
   return (
     <aside className="kontak-info">
       <div className="info-kartu">
-        <h2>Informasi resmi</h2>
+        <h2>Informasi Resmi</h2>
         <ul className="info-list">
           {baris.map(([icon, label, isi]) => (
             <li key={label}><span className="info-ikon"><Icon name={icon} size={19} /></span><div><small>{label}</small>{isi}</div></li>
           ))}
         </ul>
       </div>
+      <section className="kontak-peta kontak-peta-aside" aria-label="Peta alamat PRM Jebres Timur">
+        <iframe className="kontak-peta-frame" title="Peta lokasi PRM Jebres Timur di Masjid Syukur" src={petaEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        <a className="button button-ghost" href={petaLink} target="_blank" rel="noreferrer">Buka di Google Maps <Icon name="external" size={17} /></a>
+      </section>
     </aside>
   );
 }
@@ -85,15 +89,15 @@ export default function Kontak({ profile }) {
   }
 
   const panjang = nilai.pesan.trim().length;
-  const alamat = profile?.alamat || '';
+  const alamat = ALAMAT;
   const petaEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(alamat)}&output=embed`;
-  const petaLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
+  const petaLink = PETA_ALAMAT;
   return (
     <>
-      <PageHeader eyebrow="Kontak" title="Kirim pesan" lead="Sampaikan pertanyaan, saran, atau permohonan kerja sama. Pesan tersimpan di sistem dan dibaca langsung oleh admin." />
+      <PageHeader eyebrow="Kontak" title="Kontak Kami" lead="Sampaikan pertanyaan, saran, atau permohonan kerja sama. Pesan tersimpan di sistem dan dibaca langsung oleh admin." />
       <main className="page">
         <div className="kontak-layout">
-          <InfoKontak profile={profile} />
+          <InfoKontak profile={profile} petaEmbed={petaEmbed} petaLink={petaLink} />
           {tahap === 'sukses' ? (
             <div className="kontak-sukses" role="status">
               <span className="sukses-ikon"><Icon name="check" size={32} /></span>
@@ -103,7 +107,7 @@ export default function Kontak({ profile }) {
             </div>
           ) : (
             <form className="form-kontak" onSubmit={kirim} noValidate>
-              <div className="form-head"><h2>Formulir pesan</h2><p>Kolom bertanda * wajib diisi.</p></div>
+              <div className="form-head"><h2>Formulir Pesan</h2><p>Kolom bertanda * wajib diisi.</p></div>
               <div className="field-grid">
                 <Field id="kontak-nama" label="Nama lengkap *" error={galat.nama}>
                   <input id="kontak-nama" name="nama" value={nilai.nama} onChange={ubah} maxLength={120} autoComplete="name" aria-invalid={Boolean(galat.nama)} aria-describedby={describe('nama')} />
@@ -138,20 +142,6 @@ export default function Kontak({ profile }) {
             </form>
           )}
         </div>
-        {alamat && <section className="kontak-peta" aria-labelledby="judul-peta-kontak">
-          <div className="kontak-peta-head">
-            <div><span className="eyebrow">LOKASI</span><h2 id="judul-peta-kontak">Temukan kami</h2><p>{alamat}</p></div>
-            <a className="button button-ghost" href={petaLink} target="_blank" rel="noreferrer">Buka di Google Maps <Icon name="external" size={17} /></a>
-          </div>
-          <iframe
-            className="kontak-peta-frame"
-            title="Peta lokasi PRM Jebres Timur di Masjid Syukur"
-            src={petaEmbed}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
-        </section>}
       </main>
     </>
   );

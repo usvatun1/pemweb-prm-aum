@@ -35,16 +35,16 @@ export function Avatar({ src, name, size = 56 }) {
 }
 
 /** Banner judul halaman dengan gradasi samudra → zamrud dan motif sinar. */
-export function PageHeader({ eyebrow, title, lead, children }) {
+export function PageHeader({ title, lead, children, className = '', beforeTitle }) {
   const kataJudul = typeof title === 'string' ? title.trim().split(/\s+/) : [];
   const batasJudul = Math.ceil(kataJudul.length / 2);
   const judulDuaWarna = kataJudul.length > 1
     ? <><span>{kataJudul.slice(0, batasJudul).join(' ')}</span>{' '}<span className="judul-aksen">{kataJudul.slice(batasJudul).join(' ')}</span></>
     : kataJudul.length === 1 ? <span className="judul-satu">{title}</span> : title;
   return (
-    <section className="banner">
+    <section className={`banner${className ? ` ${className}` : ''}`}>
       <div className="banner-inner">
-        {eyebrow && <span className="banner-eyebrow">{eyebrow}</span>}
+        {beforeTitle}
         <h1>{judulDuaWarna}</h1>
         {lead && <p className="banner-lead">{lead}</p>}
         {children && <div className="banner-extra">{children}</div>}

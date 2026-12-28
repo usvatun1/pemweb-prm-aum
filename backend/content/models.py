@@ -120,6 +120,7 @@ class Berita(models.Model):
 class Agenda(models.Model):
     nama_kegiatan = models.CharField(max_length=200)
     waktu_mulai = models.DateTimeField()
+    waktu_selesai = models.DateTimeField(blank=True, null=True)
     tempat = models.CharField(max_length=200, blank=True)
     keterangan = models.TextField(blank=True)
     class Meta: ordering = ["waktu_mulai"]

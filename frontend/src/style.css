@@ -841,3 +841,10 @@ main { width: min(var(--lebar), 100% - 2 * var(--tepi)); margin-inline: auto; an
   .scroll-reveal, .scroll-reveal .service-link, .scroll-reveal .card { opacity: 1; transform: none; animation: none; }
   .profil-card ul > li, .profil-cards.is-visible .profil-card ul > li, .profil-card li::before, .profil-cards.is-visible .profil-card li::before, .grid-kelompok.grid-pimpinan > .kelompok, .grid-kelompok.grid-seksi > .kelompok, .bagan > .bagan-baris { opacity: 1; transform: none; animation: none; }
 }
+
+/* Navigasi halaman berita */
+.paginasi { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 32px; }
+.paginasi a { min-width: 44px; padding: 10px 14px; border: 1px solid var(--garis); border-radius: 12px; text-align: center; font-weight: 600; color: var(--samudra); background: var(--putih); }
+.paginasi a:hover { border-color: var(--zamrud); }
+.paginasi a[aria-current="page"] { color: #fff; background: #102f68; border-color: #102f68; }
+.footer-bottom a[href="/masuk"] { text-decoration: underline; }

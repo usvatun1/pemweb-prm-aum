@@ -79,12 +79,15 @@ class UnduhanSerializer(serializers.ModelSerializer):
 
 # ---------- Pengelolaan konten oleh admin (bisa unggah & hapus foto) ----------
 
+def cek_ukuran_foto(value):
+    if value and value.size > MAKS_FOTO: raise serializers.ValidationError("Ukuran foto maksimal 2 MB.")
+    return value
+
 class FotoKelolaMixin(serializers.Serializer):
+    kolom_foto = "foto"
     hapus_foto = serializers.BooleanField(write_only=True, required=False, default=False)
 
-    def validate_foto(self, value):
-        if value and value.size > MAKS_FOTO: raise serializers.ValidationError("Ukuran foto maksimal 2 MB.")
-        return value
+    def validate_foto(self, value): return cek_ukuran_foto(value)
 
     def create(self, validated_data):
         validated_data.pop("hapus_foto", None)
@@ -92,11 +95,14 @@ class FotoKelolaMixin(serializers.Serializer):
 
     def update(self, instance, validated_data):
         hapus = validated_data.pop("hapus_foto", False)
-        foto_lama = instance.foto.name if instance.foto else ""
-        if hapus and "foto" not in validated_data: validated_data["foto"] = ""
+        kolom = self.kolom_foto
+        foto = getattr(instance, kolom)
+        foto_lama = foto.name if foto else ""
+        if hapus and kolom not in validated_data: validated_data[kolom] = ""
         instance = super().update(instance, validated_data)
-        if foto_lama and instance.foto.name != foto_lama:
-            instance.foto.storage.delete(foto_lama)
+        foto_baru = getattr(instance, kolom)
+        if foto_lama and foto_baru.name != foto_lama:
+            foto_baru.storage.delete(foto_lama)
         return instance
 
 class PengurusKelolaSerializer(FotoKelolaMixin, serializers.ModelSerializer):
@@ -106,6 +112,15 @@ class PengurusKelolaSerializer(FotoKelolaMixin, serializers.ModelSerializer):
 class AmalUsahaKelolaSerializer(FotoKelolaMixin, serializers.ModelSerializer):
     bidang_label = serializers.CharField(source="get_bidang_display", read_only=True)
     class Meta: model = AmalUsaha; fields = ["id", "nama", "bidang", "bidang_label", "jenis", "pimpinan", "deskripsi", "alamat", "maps_url", "telepon", "email", "situs", "tahun_berdiri", "foto", "hapus_foto", "urutan"]
+
+class BeritaKelolaSerializer(FotoKelolaMixin, serializers.ModelSerializer):
+    kolom_foto = "gambar_sampul"
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    class Meta: model = Berita; fields = ["id", "judul", "slug", "ringkasan", "isi", "source_url", "gambar_sampul", "hapus_foto", "tanggal_terbit", "status", "status_label"]
+    def validate_gambar_sampul(self, value): return cek_ukuran_foto(value)
+    def validate_judul(self, value):
+        if len(value.strip()) < 5: raise serializers.ValidationError("Judul minimal 5 karakter.")
+        return value.strip()
 
 # ---------- Akun & akses admin ----------
 

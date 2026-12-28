@@ -1,14 +1,17 @@
-"""Data awal pengurus PRM Jebres Timur.
+"""Data awal website PRM Jebres Timur: pengurus, masjid, berita, agenda, dan tautan terkait.
+
+Profil/kontak dan layanan sudah dibuat oleh migrasi 0004 dan 0005.
 
 Sumber: Lampiran Surat Keputusan PCM Jebres Kota Surakarta No. 014/KEP/IV.0/A/2023 tentang
 Pimpinan Ranting Muhammadiyah Jebres Timur Cabang Muhammadiyah Jebres Kota Surakarta Periode
 Muktamar 48, ditetapkan di Surakarta 7 Jumadil Akhir 1445 H / 20 Desember 2023.
 Jabatan, nama, dan gelar ditulis persis seperti di SK; urutan dalam tiap jabatan mengikuti nomor di SK.
 """
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from content.models import AmalUsaha, Pengurus
+from content.models import Agenda, AmalUsaha, Berita, Pengurus, TautanTerkait
 
 T = Pengurus.Tingkat
 SK_SUMBER = "SK PCM Jebres Kota Surakarta No. 014/KEP/IV.0/A/2023 (20 Desember 2023)"
@@ -26,6 +29,11 @@ SK_PENGURUS = [
     (T.SEKSI, "Seksi PKU", ["Basuki, S.Kep.", "Drs. H. Sunardi", "Purwidodo, S.Ked"]),
     (T.SEKSI, "Seksi Humas", ["Arief Nasrulloh, S.Sos", "Suryanto", "Taufiq", "Bambang"]),
 ]
+TAUTAN = [
+    ("Pimpinan Pusat Muhammadiyah", "https://muhammadiyah.or.id/"),
+    ("Pimpinan Wilayah Muhammadiyah Jawa Tengah", "https://muhammadiyahjateng.or.id/"),
+    ("Pimpinan Daerah Muhammadiyah Kota Surakarta", "https://muhammadiyahjateng.or.id/pimpinan-daerah-muhammadiyah-kota-surakarta/"),
+]
 KERANGKA_AUM = [AmalUsaha.Bidang.PENDIDIKAN, AmalUsaha.Bidang.KESEHATAN, AmalUsaha.Bidang.SOSIAL, AmalUsaha.Bidang.EKONOMI]
 
 
@@ -41,7 +49,7 @@ def baris_pengurus(kerangka=False):
 
 
 class Command(BaseCommand):
-    help = (f"Isi susunan pengurus sesuai {SK_SUMBER}, hanya bila tabel pengurus masih kosong. "
+    help = (f"Isi data riil ke tabel yang masih kosong: pengurus sesuai {SK_SUMBER}, masjid, berita, agenda, tautan. "
             "--kerangka: struktur yang sama dengan nama 'Xxx' (plus kerangka amal usaha); "
             "--ganti: hapus semua pengurus yang ada (termasuk fotonya) lalu isi ulang.")
 
@@ -68,3 +76,12 @@ class Command(BaseCommand):
                 else:
                     AmalUsaha.objects.bulk_create(AmalUsaha(nama="Xxx", bidang=bidang, urutan=i) for i, bidang in enumerate(KERANGKA_AUM, 1))
                     self.stdout.write(self.style.SUCCESS(f"{len(KERANGKA_AUM)} kerangka amal usaha dibuat."))
+        if not kerangka:
+            for model, perintah in ((AmalUsaha, "seed_masjid"), (Berita, "seed_berita_sumber"), (Agenda, "seed_agenda_kegiatan")):
+                if model.objects.exists():
+                    self.stdout.write(f"{model._meta.verbose_name} sudah berisi data, dilewati.")
+                else:
+                    call_command(perintah, stdout=self.stdout, stderr=self.stderr)
+            if not TautanTerkait.objects.exists():
+                TautanTerkait.objects.bulk_create(TautanTerkait(nama=nama, url=url, urutan=i) for i, (nama, url) in enumerate(TAUTAN, 1))
+                self.stdout.write(self.style.SUCCESS(f"{len(TAUTAN)} tautan terkait dibuat."))

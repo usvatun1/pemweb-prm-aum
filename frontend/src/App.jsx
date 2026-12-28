@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, Route, Routes, useParams } from 'react-router-dom';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Link, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { rows, useApi } from './lib/api.js';
+import { SEO_HALAMAN, useSeo } from './lib/seo.js';
 import { PublicLayout } from './components/Layout.jsx';
 import { Isi, PageHeader, SimplePage, Status } from './components/ui.jsx';
 import Kepengurusan, { PengurusRingkas } from './pages/Kepengurusan.jsx';
@@ -8,6 +9,8 @@ import AmalUsaha from './pages/AmalUsaha.jsx';
 import Kontak from './pages/Kontak.jsx';
 import Icon from './components/Icon.jsx';
 import Unduhan from './pages/Unduhan.jsx';
+
+const AreaPengurus = lazy(() => import('./pages/kelola/index.jsx'));
 
 const VISI_SENTENCE = 'Menegakkan dan menjunjung tinggi Agama Islam sehingga terwujud masyarakat Islam yang sebenar-benarnya.';
 
@@ -124,17 +127,41 @@ function ProfilePage({ profile, loading, error }) {
     <PengurusRingkas />
   </SimplePage>;
 }
+const PER_HALAMAN = 6; // sama dengan page_size berita di API
+function Paginasi({ halaman, jumlah, tautan }) {
+  if (jumlah < 2) return null;
+  return <nav className="paginasi" aria-label="Navigasi halaman berita">
+    {halaman > 1 && <Link to={tautan(halaman - 1)} rel="prev">← Sebelumnya</Link>}
+    {Array.from({ length: jumlah }, (_, i) => i + 1).map(n => <Link key={n} to={tautan(n)} aria-label={`Halaman ${n}`} aria-current={n === halaman ? 'page' : undefined}>{n}</Link>)}
+    {halaman < jumlah && <Link to={tautan(halaman + 1)} rel="next">Berikutnya →</Link>}
+  </nav>;
+}
 function Listing({ title, eyebrow, kind, endpoint }) {
   // Layanan dimuat sekaligus sehingga disaring langsung di browser; berita dicari lewat server setelah jeda ketik singkat.
   const lokal = kind === 'Layanan';
-  const [search, setSearch] = useState(''); const [query, setQuery] = useState('');
+  // Kata kunci dan nomor halaman disimpan di URL (mis. /berita?q=pengajian&page=2) agar bisa dibagikan dan tombol kembali berfungsi.
+  const [params, setParams] = useSearchParams();
+  const query = lokal ? '' : (params.get('q') || '').trim();
+  const halaman = lokal ? 1 : Math.max(1, Number.parseInt(params.get('page'), 10) || 1);
+  const [search, setSearch] = useState(query);
   const kata = search.trim();
+  const alamat = useCallback((q, page = 1) => {
+    const isi = new URLSearchParams();
+    if (q) isi.set('q', q);
+    if (page > 1) isi.set('page', String(page));
+    return isi;
+  }, []);
+  useEffect(() => { if (!lokal) setSearch(current => (current.trim() === query ? current : query)); }, [query, lokal]);
   useEffect(() => {
-    if (lokal) return undefined;
-    const timer = setTimeout(() => setQuery(kata), kata ? 300 : 0);
+    if (lokal || kata === query) return undefined;
+    const timer = setTimeout(() => setParams(alamat(kata), { replace: true }), kata ? 300 : 0);
     return () => clearTimeout(timer);
-  }, [kata, lokal]);
-  const result = useApi(`${endpoint}${query ? `?search=${encodeURIComponent(query)}` : ''}`);
+    // Hanya dipicu oleh ketikan; perubahan URL ditangani efek di atas.
+  }, [kata]);
+  const kueri = new URLSearchParams();
+  if (query) kueri.set('search', query);
+  if (halaman > 1) kueri.set('page', String(halaman));
+  const result = useApi(`${endpoint}${kueri.size ? `?${kueri}` : ''}`);
   const semua = rows(result.data);
   const potongan = kata.toLowerCase().split(/\s+/);
   const items = lokal && kata ? semua.filter(item => { const teks = `${item.nama} ${item.ringkasan || ''} ${item.deskripsi || ''}`.toLowerCase(); return potongan.every(p => teks.includes(p)); }) : semua;
@@ -144,13 +171,13 @@ function Listing({ title, eyebrow, kind, endpoint }) {
   const siap = !memuat && !result.error;
   const tampil = { data: items, loading: memuat, error: result.error };
   return <SimplePage title={title} eyebrow={eyebrow}>
-    <form className="toolbar" role="search" onSubmit={e => { e.preventDefault(); setQuery(kata); }}>
+    <form className="toolbar" role="search" onSubmit={e => { e.preventDefault(); if (!lokal) setParams(alamat(kata)); }}>
       <input aria-label={`Cari ${kind.toLowerCase()}`} autoComplete="off" value={search} onChange={e => setSearch(e.target.value)} placeholder={`Cari ${kind.toLowerCase()}…`} />
       {search && <button type="button" onClick={e => { e.currentTarget.form.querySelector('input').focus(); setSearch(''); }}>Hapus</button>}
     </form>
     <p className="sr-only" role="status">{siap && aktif ? `${items.length} hasil ditampilkan untuk ${aktif}` : ''}</p>
     {siap && !items.length && aktif ? <p className="state">Tidak ada hasil untuk “{aktif}”.</p> : lokal ? <ServiceLinks {...tampil} /> : <Cards {...tampil} kind={kind} />}
-    {siap && result.data?.next && <p className="muted">Hasil dibatasi per halaman. Gunakan pencarian untuk menemukan berita lainnya.</p>}
+    {siap && !lokal && <Paginasi halaman={halaman} jumlah={Math.ceil((result.data?.count || 0) / PER_HALAMAN)} tautan={n => `?${alamat(query, n)}`} />}
   </SimplePage>;
 }
 function NewsSidebar({ currentSlug }) {
@@ -168,6 +195,8 @@ function Detail({ kind, endpoint }) {
   const { slug } = useParams();
   const result = useApi(`${endpoint}${encodeURIComponent(slug)}/`);
   const item = result.data;
+  useSeo(item ? item.judul || item.nama : null, item?.ringkasan || item?.isi || item?.deskripsi);
+  if (result.status === 404) return <NotFound />;
   return <>
     <PageHeader
       eyebrow={kind === 'Berita' ? undefined : kind.toUpperCase()}
@@ -232,12 +261,15 @@ function Agenda() {
   </section>;
   return <SimplePage title="Agenda kegiatan" eyebrow="JADWAL"><div className="agenda-columns">{list('Akan Datang', future, mendatang)}{list('Sudah Terlaksana', past, lampau, true)}</div></SimplePage>;
 }
-function NotFound() { return <SimplePage title="Halaman tidak ditemukan" eyebrow="404"><Link className="button button-green" to="/">Kembali ke beranda</Link></SimplePage>; }
+function NotFound() { useSeo('Halaman tidak ditemukan', 'Halaman yang dicari tidak ada.'); return <SimplePage title="Halaman tidak ditemukan" eyebrow="404"><Link className="button button-green" to="/">Kembali ke beranda</Link></SimplePage>; }
 export default function App() {
   const profileState = useApi('/profil/');
   const profile = profileState.data && !Array.isArray(profileState.data) ? profileState.data : null;
   const links = rows(useApi('/tautan/').data);
-  useEffect(() => { document.title = `${profile?.nama || 'Website PRM/AUM'} — Informasi resmi`; }, [profile]);
+  const { pathname } = useLocation();
+  const [judulHalaman, deskripsiHalaman] = SEO_HALAMAN[pathname.replace(/\/+$/, '') || '/'] || [null];
+  useSeo(judulHalaman, deskripsiHalaman);
+  if (/^\/(masuk|kelola)(\/|$)/.test(pathname)) return <Suspense fallback={<p className="state">Memuat halaman pengurus…</p>}><AreaPengurus profile={profile} notFound={<NotFound />} /></Suspense>;
   return (
     <Routes>
       <Route element={<PublicLayout profile={profile} links={links} />}>

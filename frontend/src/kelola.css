@@ -294,3 +294,7 @@ body.laci-terbuka { overflow: hidden; }
   .k-hak, .laci-grid { grid-template-columns: 1fr; }
   .k-head-aksi, .k-head-aksi .k-btn { width: 100%; }
 }
+
+/* Tabel berita */
+.k-tabel .k-unit-foto { background: var(--toska); }
+.k-tabel .k-aksi-akun { flex-wrap: nowrap; }

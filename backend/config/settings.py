@@ -50,6 +50,8 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Django menyajikan media/ sendiri hanya di laptop dan Docker; di produksi gambar ada di Supabase Storage.
+SERVE_MEDIA = (os.getenv("SERVE_MEDIA") or str(DEBUG)).lower() in {"1", "true", "yes"}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 STORAGES = {
@@ -77,8 +79,8 @@ if SUPABASE_PROJECT_REF:
     }
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    # COOKIE_SECURE=False hanya untuk Docker lokal yang memakai http://localhost.
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = (os.getenv("COOKIE_SECURE") or "True").lower() in {"1", "true", "yes"}
 
 CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",") if origin.strip()]
 REST_FRAMEWORK = {
@@ -92,4 +94,4 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(hours=8),  # sesi admin maksimal satu hari kerja
     "UPDATE_LAST_LOGIN": True,
 }
-SPECTACULAR_SETTINGS = {"TITLE": "API Website PRM/AUM", "DESCRIPTION": "REST API template. Konten organisasi belum diisi.", "VERSION": "0.1.0"}
+SPECTACULAR_SETTINGS = {"TITLE": "API Website PRM/AUM", "DESCRIPTION": "REST API website PRM Jebres Timur.", "VERSION": "0.1.0"}

@@ -51,17 +51,17 @@ export async function request(path, { body, headers, ...options } = {}) {
 
 export const rows = value => (Array.isArray(value) ? value : value?.results || []);
 
-/** Ambil data GET. Mengembalikan { data, loading, error, reload }. */
+/** Ambil data GET. Mengembalikan { data, loading, error, status, reload }; status = kode HTTP (0 bila server tidak terjangkau). */
 export function useApi(path, fetcher = request) {
-  const [state, setState] = useState({ data: null, loading: Boolean(path), error: '' });
+  const [state, setState] = useState({ data: null, loading: Boolean(path), error: '', status: 0 });
   const [version, setVersion] = useState(0);
   useEffect(() => {
     if (!path) return undefined;
     let active = true;
-    setState(current => ({ ...current, loading: true, error: '' }));
+    setState(current => ({ ...current, loading: true, error: '', status: 0 }));
     fetcher(path)
-      .then(data => active && setState({ data, loading: false, error: '' }))
-      .catch(error => active && setState({ data: null, loading: false, error: error.message }));
+      .then(data => active && setState({ data, loading: false, error: '', status: 200 }))
+      .catch(error => active && setState({ data: null, loading: false, error: error.message, status: error.status || 0 }));
     return () => { active = false; };
   }, [path, version, fetcher]);
   const reload = useCallback(() => setVersion(value => value + 1), []);

@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from content.models import Berita
+from content.seed_media import pasang_gambar
 
 
 BERITA = [
@@ -43,5 +44,8 @@ class Command(BaseCommand):
             values = item.copy()
             values["tanggal_terbit"] = timezone.make_aware(datetime(*values["tanggal_terbit"]))
             values["status"] = Berita.Status.TERBIT
+            if not pasang_gambar(values["gambar_sampul"]):
+                self.stderr.write(self.style.ERROR(f"Gambar tidak ditemukan: {values['gambar_sampul']}"))
+                values["gambar_sampul"] = ""
             Berita.objects.update_or_create(judul=values["judul"], defaults=values)
         self.stdout.write(self.style.SUCCESS(f"{len(BERITA)} berita sumber ditambahkan/diperbarui."))

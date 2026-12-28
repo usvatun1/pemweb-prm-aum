@@ -66,7 +66,14 @@ function FooterIcon({ name, label }) {
   );
 }
 
-function Footer({ profile }) {
+const TAUTAN_BAWAAN = [
+  { nama: 'Pimpinan Pusat Muhammadiyah', url: 'https://muhammadiyah.or.id/' },
+  { nama: 'Pimpinan Wilayah Muhammadiyah Jawa Tengah', url: 'https://muhammadiyahjateng.or.id/' },
+  { nama: 'Pimpinan Daerah Muhammadiyah Kota Surakarta', url: 'https://muhammadiyahjateng.or.id/pimpinan-daerah-muhammadiyah-kota-surakarta/' },
+];
+
+function Footer({ profile, links }) {
+  const tautan = links?.length ? links : TAUTAN_BAWAAN; // dari /api/tautan/; bawaan dipakai bila API kosong atau mati
   const email = profile?.email?.trim() || 'prmjebrestimur@gmail.com';
   const alamatFooter = 'Jl. Ki Hajar Dewantara No.61, Jebres, Kec. Jebres, Kota Surakarta, Jawa Tengah 57126';
   const mapsAlamat = 'https://www.google.com/maps/place/Masjid+Syukur/@-7.5553649,110.85903,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a171cc4e8272f:0x94d921325c5b2a6f!8m2!3d-7.5553649!4d110.85903!16s%2Fg%2F11b6v645v7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D';
@@ -92,15 +99,11 @@ function Footer({ profile }) {
         </div>
         <div>
           <h2>Tautan Persyarikatan</h2>
-          <ul className="footer-links">
-            <li><a className="footer-external-link" href="https://muhammadiyah.or.id/" target="_blank" rel="noreferrer">Pimpinan Pusat Muhammadiyah <Icon name="external" size={14} /></a></li>
-            <li><a className="footer-external-link" href="https://muhammadiyahjateng.or.id/" target="_blank" rel="noreferrer">Pimpinan Wilayah Muhammadiyah Jawa Tengah <Icon name="external" size={14} /></a></li>
-            <li><a className="footer-external-link" href="https://muhammadiyahjateng.or.id/pimpinan-daerah-muhammadiyah-kota-surakarta/" target="_blank" rel="noreferrer">Pimpinan Daerah Muhammadiyah Kota Surakarta <Icon name="external" size={14} /></a></li>
-          </ul>
+          <ul className="footer-links">{tautan.map(item => <li key={item.url}><a className="footer-external-link" href={item.url} target="_blank" rel="noreferrer">{item.nama} <Icon name="external" size={14} /></a></li>)}</ul>
         </div>
       </div>
       <div className="footer-bottom">
-        <p>Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework, bukan website resmi PRM Jebres Timur.</p>
+        <p>Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework, bukan website resmi PRM Jebres Timur. <Link to="/masuk">Masuk pengurus</Link></p>
         <p className="logo-attribution">Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, melalui <a href="https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg" target="_blank" rel="noreferrer">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
       </div>
     </footer>
@@ -123,7 +126,7 @@ export function PublicLayout({ profile, links }) {
       <a className="skip-link" href="#konten">Langsung ke konten</a>
       <Header profile={profile} theme={theme} onToggleTheme={() => setTheme(value => value === 'dark' ? 'light' : 'dark')} />
       <div id="konten"><Outlet /></div>
-      <Footer profile={profile} />
+      <Footer profile={profile} links={links} />
     </>
   );
 }

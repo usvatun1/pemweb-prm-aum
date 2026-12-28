@@ -47,6 +47,7 @@ export default function Masuk({ profile }) {
           <h1>Kelola informasi organisasi dari satu tempat.</h1>
           <ul>
             <li><Icon name="inbox" /> Baca dan tindak lanjuti pesan masuk</li>
+            <li><Icon name="news" /> Tulis dan terbitkan berita</li>
             <li><Icon name="sitemap" /> Perbarui susunan kepengurusan</li>
             <li><Icon name="building" /> Lengkapi data amal usaha</li>
             <li><Icon name="shield" /> Atur akun yang boleh mengakses panel</li>

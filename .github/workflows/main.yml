@@ -1,16 +1,75 @@
-name: Cek Commit
+name: Test dan build
 
-# Menjalankan action setiap kali ada push ke branch manapun
-on: [push]
+on: [push, pull_request]
 
 jobs:
-  build:
+  backend:
+    name: Test backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run python manage.py test
+
+  frontend:
+    name: Build frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_API_URL: http://localhost:8000/api
+
+  docker:
+    name: Docker Compose dari clone bersih
     runs-on: ubuntu-latest
     steps:
-      # Mengambil kode dari repository
-      - name: Checkout kode
-        uses: actions/checkout@v4
-
-      # Contoh perintah sederhana yang dijalankan
-      - name: Jalankan tes sederhana
-        run: echo "Commit berhasil dicek oleh GitHub Actions!"
+      - uses: actions/checkout@v4
+      - name: Jalankan semua service
+        run: |
+          docker compose up --build -d
+          for i in $(seq 1 40); do
+            curl -fs -o /dev/null http://localhost:8000/api/profil/ && curl -fs -o /dev/null http://localhost:3000 && exit 0
+            sleep 3
+          done
+          exit 1
+      - name: Isi data dan buat akun
+        run: |
+          docker compose exec -T api uv run python manage.py seed_data
+          docker compose exec -T -e DJANGO_SUPERUSER_PASSWORD=Uji-Docker-12345 api uv run python manage.py createsuperuser --noinput --username uji --email uji@example.com
+      - name: Periksa halaman, admin, login, dan unggah gambar
+        run: |
+          set -e
+          curl -fs -o /dev/null http://localhost:3000/berita/xyz
+          curl -fs -o /dev/null http://localhost:8000/static/admin/css/base.css
+          curl -fs http://localhost:8000/api/pengurus/ | jq -e 'length > 0'
+          test "$(docker compose exec -T api id -u)" != 0
+          printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' | base64 -d > uji.png
+          token=$(curl -fs http://localhost:8000/api/auth/token/ -d username=uji -d password=Uji-Docker-12345 | jq -r .access)
+          curl -fs http://localhost:8000/api/kelola/berita/ -H "Authorization: Bearer $token" \
+            -F judul="Uji unggah" -F status=terbit -F gambar_sampul=@uji.png | jq -r .gambar_sampul > gambar.txt
+          curl -fs -o /dev/null "$(cat gambar.txt)"
+      - name: Data dan gambar tetap ada setelah down lalu up
+        run: |
+          docker compose down
+          docker compose up -d
+          for i in $(seq 1 30); do curl -fs -o /dev/null http://localhost:8000/api/profil/ && break; sleep 2; done
+          curl -fs http://localhost:8000/api/berita/uji-unggah/ | jq -e '.judul == "Uji unggah"'
+          curl -fs -o /dev/null "$(cat gambar.txt)"
+      - name: Log bila gagal
+        if: failure()
+        run: docker compose logs --tail 80

@@ -1,17 +1,20 @@
 import io
 import shutil
 import tempfile
+from datetime import timedelta
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import override_settings
+from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APITestCase
 
 from .management.commands.seed_data import SK_PENGURUS
-from .models import AmalUsaha, Pengurus, PesanMasuk
+from .models import Agenda, AmalUsaha, Berita, Pengurus, PesanMasuk, TautanTerkait
 
 User = get_user_model()
 MEDIA = tempfile.mkdtemp()
@@ -174,3 +177,64 @@ class AksesAdminTest(DasarTest):
         self.assertEqual(self.client_class().post("/api/auth/token/refresh/", {"refresh": sesi_staf["refresh"]}, format="json").status_code, 401)
         self.assertEqual(self.client.patch(f"/api/kelola/akun/{self.super.pk}/", {"is_active": False}, format="json").status_code, 400)
         self.assertEqual(self.client.patch(f"/api/kelola/akun/{self.staf.pk}/", {"username": "x"}, format="json").status_code, 400)
+
+
+class BeritaTest(DasarTest):
+    def buat(self, judul, **kwargs):
+        return Berita.objects.create(**{"judul": judul, "isi": "Isi berita.", "status": Berita.Status.TERBIT, "tanggal_terbit": timezone.now() - timedelta(hours=1), **kwargs})
+
+    def test_semua_endpoint_publik_200(self):
+        for url in ("profil", "pengurus", "amal-usaha", "layanan", "berita", "agenda", "agenda/?waktu=akan-datang", "agenda/?waktu=selesai", "tautan", "unduhan", "schema", "docs"):
+            alamat = f"/api/{url}" if "?" in url else f"/api/{url}/"
+            self.assertEqual(self.client.get(alamat).status_code, 200, alamat)
+
+    def test_draf_dan_masa_depan_tersembunyi(self):
+        self.buat("Berita terbit")
+        draf = self.buat("Berita draf", status=Berita.Status.DRAF)
+        nanti = self.buat("Berita nanti", tanggal_terbit=timezone.now() + timedelta(days=1))
+        self.assertEqual([b["judul"] for b in self.client.get("/api/berita/").data["results"]], ["Berita terbit"])
+        for berita in (draf, nanti):
+            self.assertEqual(self.client.get(f"/api/berita/{berita.slug}/").status_code, 404)
+
+    def test_berita_terjadwal_tampil_setelah_waktunya(self):
+        """Batas waktu dihitung per permintaan, bukan sekali saat server menyala."""
+        berita = self.buat("Berita terjadwal", tanggal_terbit=timezone.now() + timedelta(hours=1))
+        self.assertEqual(self.client.get(f"/api/berita/{berita.slug}/").status_code, 404)
+        with mock.patch("content.models.timezone.now", return_value=timezone.now() + timedelta(hours=2)):
+            self.assertEqual(self.client.get(f"/api/berita/{berita.slug}/").status_code, 200)
+
+    def test_pagination_dan_pencarian(self):
+        for i in range(8): self.buat(f"Pengajian ke-{i}")
+        self.buat("Bakti sosial")
+        res = self.client.get("/api/berita/").data
+        self.assertEqual((res["count"], len(res["results"])), (9, 6))
+        self.assertEqual(len(self.client.get("/api/berita/?page=2").data["results"]), 3)
+        self.assertEqual(self.client.get("/api/berita/?search=bakti").data["count"], 1)
+
+    def test_slug_tetap_unik(self):
+        self.assertEqual([self.buat("Judul sama").slug, self.buat("Judul sama").slug], ["judul-sama", "judul-sama-2"])
+
+    def test_kelola_401_dan_403(self):
+        self.assertEqual(self.client.get("/api/kelola/berita/").status_code, 401)
+        self.assertEqual(self.client.post("/api/kelola/berita/", {"judul": "Berita baru"}).status_code, 401)
+        self.client.force_authenticate(self.biasa)
+        self.assertEqual(self.client.post("/api/kelola/berita/", {"judul": "Berita baru"}).status_code, 403)
+
+    def test_staf_crud_berita_bergambar(self):
+        self.masuk()
+        res = self.client.post("/api/kelola/berita/", {"judul": "Berita baru", "isi": "Isi", "status": "terbit", "gambar_sampul": gambar()}, format="multipart")
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertTrue(res.data["gambar_sampul"].startswith("http"))
+        url = f"/api/kelola/berita/{res.data['slug']}/"
+        self.assertEqual(self.client.get("/api/berita/").data["count"], 1)
+        res = self.client.patch(url, {"status": "draf", "hapus_foto": "true"}, format="multipart")
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertIsNone(res.data["gambar_sampul"])
+        self.assertEqual(self.client.get("/api/kelola/berita/").data[0]["status"], "draf")
+        self.assertEqual(self.client.get("/api/berita/").data["count"], 0)
+        self.assertEqual(self.client.delete(url).status_code, 204)
+
+    def test_seed_data_mengisi_semua_tabel(self):
+        call_command("seed_data", stdout=io.StringIO())
+        self.assertEqual((AmalUsaha.objects.count(), Berita.objects.count(), Agenda.objects.count(), TautanTerkait.objects.count()), (7, 3, 3, 3))
+        for berita in Berita.objects.all(): self.assertTrue(berita.gambar_sampul.storage.exists(berita.gambar_sampul.name))

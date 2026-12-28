@@ -29,7 +29,7 @@ function Cek({ ok, judul, detail, aksi }) {
   );
 }
 
-const KONTEN_LAIN = [['profil', 'Profil organisasi'], ['berita', 'Berita'], ['layanan', 'Layanan'], ['agenda', 'Agenda'], ['tautanterkait', 'Tautan terkait']];
+const KONTEN_LAIN = [['profil', 'Profil organisasi'], ['layanan', 'Layanan'], ['agenda', 'Agenda'], ['unduhan', 'Unduhan'], ['tautanterkait', 'Tautan terkait']];
 
 export default function Ringkasan() {
   const { user } = useAuth();
@@ -49,7 +49,7 @@ export default function Ringkasan() {
         <Stat sorot to="/kelola/pesan" icon="inbox" label="Pesan belum dibaca" value={r?.pesan.belum_dibaca} note={r && `${r.pesan.total} pesan seluruhnya`} />
         <Stat to="/kelola/pengurus" icon="sitemap" label="Pengurus terdata" value={r?.pengurus.total} note={r && (r.pengurus.belum_bernama ? `${r.pengurus.belum_bernama} belum bernama` : r.pengurus.total ? 'Semua sudah bernama' : 'Situs menampilkan kerangka')} />
         <Stat to="/kelola/amal-usaha" icon="building" label="Unit amal usaha" value={r?.amal_usaha.total} note={r && (r.amal_usaha.belum_lengkap ? `${r.amal_usaha.belum_lengkap} belum lengkap` : r.amal_usaha.total ? 'Data lengkap' : 'Situs menampilkan kerangka')} />
-        <Stat href={`${DJANGO_ADMIN_URL}content/berita/`} icon="news" label="Berita terbit" value={r?.berita.terbit} note={r && `${r.berita.draf} draf`} />
+        <Stat to="/kelola/berita" icon="news" label="Berita terbit" value={r?.berita.terbit} note={r && `${r.berita.draf} draf`} />
       </div>
 
       <div className="k-grid-2">

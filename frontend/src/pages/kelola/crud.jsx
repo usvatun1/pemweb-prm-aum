@@ -4,6 +4,8 @@ import { useAuth, useAuthApi } from '../../lib/auth.jsx';
 import Icon from '../../components/Icon.jsx';
 import { Field, Notice } from '../../components/ui.jsx';
 
+const MAKS_FOTO = 2 * 1024 * 1024; // sama dengan batas di server
+
 /** Daftar data + aksi simpan/hapus untuk satu endpoint panel admin, mis. '/kelola/pengurus/'. */
 export function useKelola(endpoint) {
   const { authRequest } = useAuth();
@@ -85,6 +87,15 @@ export function FormLaci({ judul, fields, awal, bawaan, onSimpan, onTutup }) {
     if (galat[name]) setGalat(current => ({ ...current, [name]: undefined }));
   };
 
+  function pilihFoto(kolom, input) {
+    const file = input.files?.[0] || null;
+    const terlaluBesar = file && file.size > MAKS_FOTO;
+    if (terlaluBesar) input.value = '';
+    setFoto(terlaluBesar ? null : file);
+    setHapusFoto(false);
+    setGalat(current => ({ ...current, [kolom]: terlaluBesar ? `Ukuran foto ${(file.size / 1048576).toFixed(1)} MB. Maksimal 2 MB, kompres dulu.` : undefined }));
+  }
+
   async function kirim(e) {
     e.preventDefault();
     const body = new FormData();
@@ -135,7 +146,7 @@ export function FormLaci({ judul, fields, awal, bawaan, onSimpan, onTutup }) {
                         <div className="foto-tombol">
                           <label className="k-btn k-btn-ghost k-btn-kecil foto-pilih">
                             <Icon name="image" size={17} /> {foto || fotoLama ? 'Ganti foto' : 'Pilih foto'}
-                            <input ref={fileRef} id={id} type="file" accept="image/*" onChange={e => { setFoto(e.target.files?.[0] || null); setHapusFoto(false); }} aria-describedby={`${id}-pesan`} />
+                            <input ref={fileRef} id={id} type="file" accept="image/*" onChange={e => pilihFoto(f.name, e.target)} aria-describedby={`${id}-pesan`} />
                           </label>
                           {foto && <button type="button" className="foto-urung" onClick={urungkan}>Batalkan pilihan</button>}
                         </div>

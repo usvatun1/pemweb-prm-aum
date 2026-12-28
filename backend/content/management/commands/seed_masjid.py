@@ -1,10 +1,8 @@
 """Tambahkan tujuh masjid yang terdokumentasi ke daftar amal usaha."""
-from pathlib import Path
-
-from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from content.models import AmalUsaha
+from content.seed_media import pasang_gambar
 
 
 MASJID = [
@@ -25,7 +23,7 @@ class Command(BaseCommand):
         added = 0
         for order, (name, filename, address, maps_url) in enumerate(MASJID, 1):
             relative_photo = f"amal-usaha/{filename}"
-            if not (Path(settings.MEDIA_ROOT) / relative_photo).is_file():
+            if not pasang_gambar(relative_photo):
                 self.stderr.write(self.style.ERROR(f"Foto tidak ditemukan: {relative_photo}"))
                 continue
             _, created = AmalUsaha.objects.update_or_create(

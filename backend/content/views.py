@@ -10,7 +10,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 from rest_framework_simplejwt.views import TokenBlacklistView, TokenObtainPairView
 from .models import Profil, Pengurus, Layanan, Berita, Agenda, PesanMasuk, TautanTerkait, AmalUsaha, Unduhan
 from .serializers import (ProfilSerializer, PengurusSerializer, LayananSerializer, BeritaSerializer, AgendaSerializer, PesanMasukSerializer, PesanKelolaSerializer, TautanTerkaitSerializer, UnduhanSerializer,
-                          AmalUsahaSerializer, PengurusKelolaSerializer, AmalUsahaKelolaSerializer, AkunSerializer, AkunBaruSerializer, AdminTokenSerializer)
+                          AmalUsahaSerializer, PengurusKelolaSerializer, AmalUsahaKelolaSerializer, BeritaKelolaSerializer, AkunSerializer, AkunBaruSerializer, AdminTokenSerializer)
 from .permissions import IsStaffUser, IsSuperUser
 from .pagination import BeritaPagination
 from .throttles import PesanThrottle, LoginThrottle
@@ -38,8 +38,10 @@ class LayananViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Layanan.objects.all(); serializer_class = LayananSerializer; lookup_field = "slug"
 
 class BeritaPublikViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Berita.objects.terbit(); serializer_class = BeritaSerializer; lookup_field = "slug"
+    serializer_class = BeritaSerializer; lookup_field = "slug"
     pagination_class = BeritaPagination; filter_backends = [filters.SearchFilter]; search_fields = ["judul", "isi"]
+    # Dihitung per permintaan: bila ditulis sebagai atribut kelas, "sekarang" membeku pada saat server menyala.
+    def get_queryset(self): return Berita.objects.terbit()
 
 class AgendaViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Agenda.objects.all(); serializer_class = AgendaSerializer
@@ -74,8 +76,6 @@ class AkunSayaView(APIView):
 
 # ---------- Panel admin ----------
 
-class KelolaBeritaViewSet(viewsets.ModelViewSet):
-    queryset = Berita.objects.all(); serializer_class = BeritaSerializer; permission_classes = [IsStaffUser]; lookup_field = "slug"
 
 class KelolaPesanViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
     serializer_class = PesanKelolaSerializer; permission_classes = [IsStaffUser]; http_method_names = ["get", "patch", "head", "options"]
@@ -90,9 +90,16 @@ class KelolaPesanViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixin
         return super().partial_update(request, *args, **kwargs)
 
 class HapusFotoMixin:
+    kolom_foto = "foto"
     def perform_destroy(self, instance):
-        if instance.foto: instance.foto.delete(save=False)
+        foto = getattr(instance, self.kolom_foto)
+        if foto: foto.delete(save=False)
         instance.delete()
+
+class KelolaBeritaViewSet(HapusFotoMixin, viewsets.ModelViewSet):
+    """CRUD berita untuk staf, termasuk draf dan unggah gambar sampul."""
+    queryset = Berita.objects.all(); serializer_class = BeritaKelolaSerializer; permission_classes = [IsStaffUser]; lookup_field = "slug"
+    parser_classes = [JSONParser, MultiPartParser, FormParser]; kolom_foto = "gambar_sampul"
 
 class KelolaPengurusViewSet(HapusFotoMixin, viewsets.ModelViewSet):
     queryset = Pengurus.objects.all(); serializer_class = PengurusKelolaSerializer; permission_classes = [IsStaffUser]

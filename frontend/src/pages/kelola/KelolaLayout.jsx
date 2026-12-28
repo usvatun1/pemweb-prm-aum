@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { DJANGO_ADMIN_URL } from '../../lib/api.js';
 import { useAuth, useAuthApi } from '../../lib/auth.jsx';
+import { useSeo } from '../../lib/seo.js';
 import Icon, { SunMark } from '../../components/Icon.jsx';
 import { Avatar } from '../../components/ui.jsx';
 import '../../kelola.css';
@@ -8,6 +9,7 @@ import '../../kelola.css';
 const MENU_KELOLA = [
   { to: '/kelola', label: 'Ringkasan', icon: 'dashboard', end: true },
   { to: '/kelola/pesan', label: 'Pesan masuk', icon: 'inbox', badge: true },
+  { to: '/kelola/berita', label: 'Berita', icon: 'news' },
   { to: '/kelola/pengurus', label: 'Kepengurusan', icon: 'sitemap' },
   { to: '/kelola/amal-usaha', label: 'Amal usaha', icon: 'building' },
   { to: '/kelola/akses', label: 'Akses admin', icon: 'shield' },
@@ -15,6 +17,7 @@ const MENU_KELOLA = [
 
 export default function KelolaLayout({ profile }) {
   const { user, logout } = useAuth();
+  useSeo('Kelola situs', 'Dashboard pengurus PRM Jebres Timur.');
   const ringkasan = useAuthApi('/kelola/ringkasan/');
   const belumDibaca = ringkasan.data?.pesan?.belum_dibaca || 0;
   return (
@@ -39,7 +42,7 @@ export default function KelolaLayout({ profile }) {
         <div className="kelola-akun">
           <Avatar name={user?.nama} size={38} />
           <div><b>{user?.nama}</b><small>{user?.peran}</small></div>
-          <button type="button" className="ikon-btn" onClick={logout} title="Keluar" aria-label="Keluar dari panel admin"><Icon name="logout" size={18} /></button>
+          <button type="button" className="k-btn k-btn-ghost k-btn-kecil" onClick={logout} title="Keluar" aria-label="Keluar dari panel admin"><Icon name="logout" size={18} /> Keluar</button>
         </div>
       </aside>
       <main className="kelola-main">

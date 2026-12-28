@@ -5,6 +5,11 @@ export function formatWaktu(iso) {
   return iso ? new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 }
 
+/** Waktu WIB dalam format nilai <input type="datetime-local">; server membacanya sebagai Asia/Jakarta. */
+export function untukInputWaktu(waktu) {
+  return new Date(waktu).toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 16).replace(' ', 'T');
+}
+
 /** "5 menit yang lalu", "kemarin", dst. */
 export function waktuRelatif(iso) {
   if (!iso) return '—';

@@ -1,46 +1,39 @@
 # Website PRM Jebres Timur
 
-Monorepo tugas Pemrograman Web berbasis Framework (Tugas 2) untuk **Pimpinan Ranting Muhammadiyah Jebres Timur**, Cabang Muhammadiyah Jebres, Kota Surakarta. Aplikasi memakai Django REST Framework sebagai API dan Vite + React sebagai frontend.
+Tugas 2 Pemrograman Web berbasis Framework (TIF1336): website **Pimpinan Ranting Muhammadiyah (PRM) Jebres Timur** dengan backend Django REST Framework dan frontend Vite + React yang terpisah.
 
-> Situs ini dibuat untuk tugas kuliah dan bukan website resmi PRM Jebres Timur. Data profil, kontak, program, berita, dan agenda harus dilengkapi atau diverifikasi bersama pengurus sebelum dipublikasikan.
+> Website ini dibuat untuk tugas kuliah, bukan website resmi PRM Jebres Timur.
 
-## Menjalankan lokal
+| | URL produksi |
+|---|---|
+| Website | https://prm-jebres-timur.awe.web.id |
+| API | https://api.prm-jebres-timur.awe.web.id/api/ |
+| Dokumentasi API (Swagger) | https://api.prm-jebres-timur.awe.web.id/api/docs/ |
+| Django Admin | https://api.prm-jebres-timur.awe.web.id/admin/ |
+| Video demo | **ISI: tautan video** |
 
-### Backend
+Akun demo staf untuk penilaian dikirim terpisah lewat Google Classroom.
 
-Perlu Python 3.12+ dan `uv`.
+## Anggota dan kontribusi
 
-```powershell
-cd backend
-Copy-Item .env.example .env
-uv sync
-uv run python manage.py migrate
-uv run python manage.py createsuperuser
-uv run python manage.py runserver
-```
+| Nama | NIM | Akun GitHub | Kontribusi |
+|---|---|---|---|
+| **ISI** | **ISI** | `usvatun1` | **ISI** |
+| **ISI** | **ISI** | `l200240190-ctrl` | **ISI** |
 
-API: `http://localhost:8000/api/` · Swagger: `/api/docs/` · Django Admin: `/admin/`.
+## Objek
 
-### Frontend
+| | |
+|---|---|
+| Nama | Pimpinan Ranting Muhammadiyah Jebres Timur |
+| Jenis | PRM |
+| Wilayah | Kecamatan Jebres, Kota Surakarta, Jawa Tengah |
+| Organisasi induk | Pimpinan Cabang Muhammadiyah (PCM) Jebres |
+| Pemberi izin | **ISI: nama dan jabatan pengurus, tanggal izin** |
 
-Perlu Node.js LTS.
+Lembar izin bertanda tangan dikumpulkan lewat Google Classroom dan tidak disimpan di repo.
 
-```powershell
-cd frontend
-npm install
-Copy-Item .env.example .env
-npm run dev
-```
-
-Frontend: `http://localhost:5173`. Isi `VITE_API_URL=http://localhost:8000/api` di `frontend/.env`.
-
-## Yang tersedia
-
-API menyediakan profil, pengurus, amal usaha, layanan, berita terbit (pagination 6 item dan pencarian), agenda, unduhan, tautan terkait, formulir pesan, autentikasi JWT staf, dokumentasi OpenAPI, dan endpoint kelola untuk berita, pesan, pengurus, amal usaha, akun admin, serta ringkasan. Data unduhan dapat berupa file di `backend/media/unduhan/` atau tautan eksternal; daftar dokumen dikelola melalui Django Admin.
-
-Frontend menyediakan beranda, profil, bagan kepengurusan, amal usaha, layanan, berita, agenda, unduhan, dan kontak dengan peta Google Maps interaktif dari alamat profil. Halaman masuk dan panel admin frontend sudah dihapus; pengelolaan konten tetap tersedia lewat Django Admin di `/admin/` dan endpoint API staf.
-
-### Data dan sumber
+## Sumber data
 
 | Data/aset | Sumber | Tanggal dicatat |
 |---|---|---|
@@ -53,34 +46,123 @@ Frontend menyediakan beranda, profil, bagan kepengurusan, amal usaha, layanan, b
 | Berkreasi Memandirikan Cabang dan Ranting Muhammadiyah | [Muhammadiyah Solo](https://muhammadiyahsolo.com/20260216/berkreasi-memandirikan-cabang-dan-ranting-muhammadiyah-14537), terbit 16 Februari 2026; foto disertakan pengguna | 27 Desember 2026 |
 | Tiga agenda kegiatan (Open Recruitment Takmir, Cek Kesehatan Gratis, Kids Fun Game) | Cek Kesehatan Gratis: 1 November 2024, 15.00–16.30 WIB, Masjid Eid Salim Al-Anzi; cek gula darah, kolestrol, dan asam urat | 27 Desember 2026 |
 
-`seed_data` memasukkan susunan pada SK hanya jika tabel pengurus kosong. Perintah `uv run python manage.py seed_data --kerangka` membuat nama pengurus `Xxx` dan kerangka unit amal usaha untuk tata letak. `--ganti` menghapus semua data pengurus beserta file fotonya lalu memasukkan susunan dari SK. Jangan gunakan opsi `--ganti` jika data pengurus yang sudah dimasukkan perlu dipertahankan.
+Data yang belum tersedia dikosongkan atau ditampilkan sebagai "Belum tersedia". Tambahkan baris pada tabel ini setiap kali memasukkan data baru.
 
-Data masjid, berita, dan agenda tambahan tidak otomatis dimasukkan ke database saat kode di-push. Setelah menjalankan migrasi, jalankan perintah berikut bila ingin mengisi data contoh yang dicatat di atas. Ketiganya aman dijalankan ulang:
+**Atribusi logo:** Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via Wikimedia Commons, lisensi CC BY-SA 4.0. Logo dipakai tanpa perubahan.
 
-```powershell
-uv run python manage.py seed_masjid
-uv run python manage.py seed_berita_sumber
-uv run python manage.py seed_agenda_kegiatan
+**Kode yang dipakai ulang dari Tugas 1:** **ISI: tulis "tidak ada", atau bagian yang dipakai beserta tautan reponya.**
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+    B[Browser] -->|HTTPS| FE["Frontend Vite + React<br/>Vercel<br/>prm-jebres-timur.awe.web.id"]
+    B -->|"fetch JSON + JWT"| API["API Django + DRF<br/>Vercel, region Sydney<br/>api.prm-jebres-timur.awe.web.id"]
+    API -->|Session pooler| DB[("PostgreSQL<br/>Supabase")]
+    API -->|Protokol S3| ST[("Bucket media<br/>Supabase Storage")]
+    B -->|Gambar publik| ST
 ```
 
-Logo dipakai tanpa perubahan di header, favicon, dan sebagai watermark footer. Atribusi footer: “Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via Wikimedia Commons, lisensi CC BY-SA 4.0”. Berkas media unduhan diunggah oleh admin dan tidak disimpan di Git. Foto dan data yang belum dipublikasikan perlu izin; jangan masukkan data pribadi tanpa izin.
+Frontend adalah berkas statis yang berjalan di browser, lalu mengambil data langsung dari API.
 
-## Pengecekan terhadap instruksi tugas
+| Komponen | Platform | Alasan |
+|---|---|---|
+| Frontend | Vercel | Mendukung Vite langsung, HTTPS otomatis, dan deploy otomatis setiap push |
+| Backend | Vercel | Mendukung Django langsung di paket gratis. Rencana awal memakai Render, tetapi pendaftarannya meminta verifikasi kartu |
+| Database | Supabase PostgreSQL | Paket gratis dan satu tempat dengan penyimpanan gambar |
+| Gambar unggahan | Supabase Storage | Tetap ada setelah redeploy, karena berkas tidak disimpan di server aplikasi |
 
-| Ketentuan | Status di repo |
+Vercel membatasi ukuran request 4,5 MB. Dashboard membatasi foto 2 MB, diperiksa di browser dan di server.
+
+## Domain dan DNS
+
+- Domain: `awe.web.id`, registrar **IDCloudHost**, aktif sampai 28 Desember 2027
+- DNS dikelola di panel IDCloudHost (DNSCloud.ID); HTTPS dibuat otomatis oleh Vercel
+
+| Type | Name | Value | TTL | Fungsi |
+|---|---|---|---|---|
+| CNAME | `prm-jebres-timur` | `0784eb78444e96c7.vercel-dns-017.com` | 15 menit | Frontend |
+| CNAME | `api.prm-jebres-timur` | `8ba53197ed19f327.vercel-dns-017.com` | 15 menit | API |
+
+## Menjalankan dengan Docker
+
+Perlu Docker Desktop. Tidak ada langkah manual lain.
+
+```bash
+docker compose up --build
+```
+
+- Website: http://localhost:3000
+- API: http://localhost:8000/api/ · Swagger: http://localhost:8000/api/docs/
+
+Isi data dan buat akun admin dari terminal lain:
+
+```bash
+docker compose exec api uv run python manage.py seed_data
+docker compose exec api uv run python manage.py createsuperuser
+```
+
+Database dan gambar disimpan di volume, sehingga tetap ada setelah `docker compose down` lalu `up`. Pastikan port 3000 dan 8000 tidak sedang dipakai.
+
+## Menjalankan tanpa Docker
+
+**Backend** (Python 3.12+ dan [uv](https://docs.astral.sh/uv/)):
+
+```powershell
+cd backend
+Copy-Item .env.example .env
+uv sync
+uv run python manage.py migrate
+uv run python manage.py seed_data
+uv run python manage.py createsuperuser
+uv run python manage.py runserver
+```
+
+**Frontend** (Node.js LTS), di terminal lain:
+
+```powershell
+cd frontend
+Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+Website berjalan di http://localhost:5173 dan API di http://localhost:8000/api/.
+
+**Test backend:** `uv run python manage.py test`. GitHub Actions menjalankan test backend dan build frontend pada setiap push.
+
+### Mengisi data awal
+
+`seed_data` mengisi tabel yang masih kosong: pengurus, masjid, berita, agenda, dan tautan terkait beserta gambarnya. Kontak profil dan layanan sudah dibuat oleh migrasi. Tabel yang sudah berisi tidak diubah.
+
+- `seed_data --ganti` **menghapus semua pengurus** beserta fotonya, lalu mengisi ulang sesuai SK.
+- `seed_data --kerangka` mengisi nama contoh `Xxx` untuk melihat tata letak. Jangan dipakai di produksi.
+
+## Environment variable
+
+Daftar lengkap ada di [backend/.env.example](backend/.env.example) dan [frontend/.env.example](frontend/.env.example). Nilai rahasia hanya disimpan di dashboard Vercel.
+
+| Variabel | Keterangan |
 |---|---|
-| Backend Django + DRF, JWT staf, CORS dari environment, OpenAPI, SQLite lokal/PostgreSQL via `DATABASE_URL` | Ada |
-| Frontend Vite + React dan React Router | Ada |
-| `uv.lock`, `package-lock.json`, dan contoh environment | Ada |
-| Pengurus seed berdasarkan SK yang dicatat di atas | Ada; validasi/izin publikasi tetap perlu dikonfirmasi ke pengurus |
-| API tests | Ada di `backend/content/tests.py`; jalankan `uv run python manage.py test content` |
-| Docker Compose dan Dockerfile | Belum ada |
-| Deployment dan domain frontend wajib | Belum ada |
-| Pagination dan pencarian berita tercermin pada URL frontend | API mendukung; navigasi halaman/query URL di frontend belum lengkap |
-| Metadata unik untuk setiap halaman/detail | Belum lengkap; saat ini judul dokumen global diperbarui dari profil |
-| Sumber bertanggal untuk seluruh konten, bukti izin, dan kontak resmi | Belum lengkap; lengkapi sebelum konten terkait ditayangkan |
-| Dokumentasi produksi, video demo, dan presentasi | Belum tersedia di repo |
+| `SECRET_KEY` | Wajib saat `DEBUG=False` |
+| `DEBUG` | `False` di produksi |
+| `ALLOWED_HOSTS` | Domain API |
+| `CSRF_TRUSTED_ORIGINS` | Domain API dengan `https://` |
+| `CORS_ALLOWED_ORIGINS` | Domain frontend dengan `https://` |
+| `FRONTEND_URL` | Alamat website, untuk tautan dari Django Admin |
+| `DATABASE_URL` | Kosong = SQLite; di produksi URL Session pooler Supabase |
+| `SUPABASE_PROJECT_REF` | Kosong = gambar disimpan di folder `media/` |
+| `SUPABASE_BUCKET`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY` | Akses Supabase Storage |
+| `SERVE_MEDIA`, `COOKIE_SECURE` | Hanya untuk Docker lokal; kosongkan di tempat lain |
+| `VITE_API_URL` | Alamat API untuk frontend, ditanam saat build |
 
-Jangan menambahkan profil, angka penting, kontak, program, berita, atau agenda sebagai fakta sebelum sumbernya diperiksa. Data yang belum tersedia dapat dikosongkan. README ini mencatat sumber awal yang dipakai kode; tambahkan sumber dan tanggal untuk setiap data baru.
+## Dashboard pengurus
 
-Informasi kontak yang sudah dimasukkan: Masjid Syukur, Jl. Ki Hajar Dewantara No.61, Jebres, Kec. Jebres, Kota Surakarta, Jawa Tengah 57126; WhatsApp +6283866255728; `prmjebrestimur@gmail.com`; Instagram `@prm_jebres_timur`. Jam layanan belum diberikan, sehingga tetap ditampilkan sebagai belum tersedia.
+`/masuk` adalah halaman login staf dan `/kelola` adalah dashboard untuk berita (termasuk draf dan unggah gambar), pesan masuk, pengurus, amal usaha, dan akses admin. Konten lain dikelola lewat Django Admin.
+
+### Penyimpanan token
+
+- **Tempat:** access token dan refresh token JWT disimpan di `sessionStorage`, dan dikirim lewat header `Authorization: Bearer`. Token hilang saat tab ditutup.
+- **Risiko:** JavaScript di halaman bisa membaca `sessionStorage`. Jika ada celah XSS, token bisa dicuri. Risiko ini dikurangi dengan umur token yang pendek dan dengan menampilkan isi dari API sebagai teks biasa melalui React, tanpa `dangerouslySetInnerHTML`.
+- **Saat kedaluwarsa:** access token berlaku 30 menit dan diperbarui otomatis dengan refresh token, yang berlaku 8 jam. Setelah refresh token habis, pengguna diarahkan ke `/masuk` dengan pesan bahwa sesinya berakhir.
+- **Saat keluar:** token dihapus dari browser dan refresh token dicabut di server.

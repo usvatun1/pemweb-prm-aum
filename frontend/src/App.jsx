@@ -26,11 +26,13 @@ function ServiceLinks({ data, loading, error }) {
 function Home({ profile }) {
   const services = useApi('/layanan/'); const news = useApi('/berita/'); const agenda = useApi('/agenda/?waktu=akan-datang');
   const stats = [1, 2, 3].map(n => [profile?.[`angka_${n}_nilai`], profile?.[`angka_${n}_label`]]).filter(([v,l]) => v || l);
-  return <><section className="hero"><div className="hero-foto" aria-hidden="true"><img src={profile?.gambar_utama || '/beranda-kajian.webp'} alt="" fetchPriority="high" /></div><div className="hero-copy"><span className="eyebrow light">{profile?.jenis || 'PIMPINAN RANTING / AMAL USAHA MUHAMMADIYAH'}</span><h1>Pimpinan Ranting Muhammadiyah<br/><em>Jebres Timur</em></h1><p>{profile?.tentang || 'Profil, layanan, kabar, dan agenda organisasi akan ditampilkan di sini.'}</p><div className="hero-actions"><Link className="button button-light" to="/profil">Kenali Kami ↗</Link><Link className="button button-outline" to="/kontak">Hubungi Kami</Link></div></div></section>
+  const agendaPertama = rows(agenda.data)[0];
+  const waktuAgenda = agendaPertama ? new Date(agendaPertama.waktu_mulai).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) : '';
+  return <><section className="hero"><div className="hero-foto" aria-hidden="true"><img src={profile?.gambar_utama || '/beranda-kajian.webp'} alt="" fetchPriority="high" /></div><div className="hero-copy"><h1>Pimpinan Ranting Muhammadiyah<br/><em>Jebres Timur</em></h1><p>{profile?.tentang || 'Profil, layanan, kabar, dan agenda organisasi akan ditampilkan di sini.'}</p><div className="hero-actions"><Link className="button button-light" to="/profil">Kenali Kami ↗</Link><Link className="button button-outline" to="/kontak">Hubungi Kami</Link></div></div></section>
     <main>{stats.length > 0 && <section className="stats">{stats.map(([value,label],i)=><div key={i}><b>{value || '—'}</b><span>{label || 'Informasi'}</span></div>)}</section>}
     <section className="section"><SectionTitle eyebrow="YANG KAMI SEDIAKAN" link={['/layanan','Semua layanan']}>Layanan & program</SectionTitle><ServiceLinks {...services} data={rows(services.data).slice(0, 4)} /></section>
     <section className="section section-tint"><SectionTitle eyebrow="BERITA TERBARU" link={['/berita','Semua berita']}>Berita & informasi</SectionTitle><Cards {...news} kind="Berita" /></section>
-    <section className="section agenda-preview"><div><span className="eyebrow">CATAT DI KALENDER</span><h2>Agenda mendatang</h2>{agenda.loading || agenda.error ? <Status {...agenda} /> : rows(agenda.data).length ? <p>{rows(agenda.data)[0].nama_kegiatan} · {new Date(rows(agenda.data)[0].waktu_mulai).toLocaleString('id-ID')}</p> : <p>Belum ada agenda mendatang.</p>}</div><Link className="button button-green" to="/agenda">Lihat agenda →</Link></section></main></>;
+    <section className="section agenda-preview"><div><span className="eyebrow">CATAT DI KALENDER</span><h2>Agenda mendatang</h2>{agenda.loading || agenda.error ? <Status {...agenda} /> : agendaPertama ? <p>{agendaPertama.nama_kegiatan} · {waktuAgenda} WIB</p> : <p>Belum ada agenda mendatang.</p>}</div><Link className="button button-green" to="/agenda">Lihat agenda →</Link></section></main></>;
 }
 function ProfilePage({ profile, loading, error }) {
   if (loading || error || !profile) return <SimplePage title="Profil organisasi" eyebrow="TENTANG KAMI"><Status loading={loading} error={error} empty="Profil belum diisi. Pengurus dapat melengkapinya melalui admin." /><PengurusRingkas /></SimplePage>;
@@ -152,8 +154,9 @@ function Agenda() {
     <h2 className="agenda-section-title">{title}</h2>
     {result.loading || result.error ? <Status {...result}/> : items.length ? <div className="agenda-cards">{items.map(item => {
       const waktu = new Date(item.waktu_mulai);
-      const adaJam = waktu.getHours() !== 0 || waktu.getMinutes() !== 0;
-      const tanggal = adaJam ? waktu.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) : waktu.toLocaleDateString('id-ID', { dateStyle: 'full' });
+      const bagianJam = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(waktu);
+      const adaJam = Number(bagianJam.find(bagian => bagian.type === 'hour')?.value) !== 0 || Number(bagianJam.find(bagian => bagian.type === 'minute')?.value) !== 0;
+      const tanggal = `${waktu.toLocaleString('id-ID', { dateStyle: 'full', ...(adaJam ? { timeStyle: 'short' } : {}), timeZone: 'Asia/Jakarta' })}${adaJam ? ' WIB' : ''}`;
       const teksAgenda = teks => /^(?:rapat mingguan|men+yambut datangnya bulan ramadan)\.?$/i.test((teks || '').trim()) ? 'Menyambut datangnya Bulan Ramadan' : teks;
       const mapsUrl = item.tempat ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.tempat}, Jebres, Surakarta`)}` : '';
       return <article className={`agenda-card${lampauSelesai ? ' agenda-card-past' : ''}`} key={item.id}>

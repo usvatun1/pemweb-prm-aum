@@ -167,7 +167,7 @@ export function PengurusRingkas() {
   return (
     <section className="seksi">
       <div className="judul-seksi">
-        <div><span className="eyebrow">Tim kami</span><h2>Pimpinan harian</h2></div>
+        <div><span className="eyebrow">Kepengurusan Kami</span><h2>Pimpinan harian</h2></div>
         <Link className="text-link" to="/kepengurusan">Lihat struktur lengkap <Icon name="arrow-right" size={16} /></Link>
       </div>
       {loading ? <p className="state">Memuat data…</p> : (

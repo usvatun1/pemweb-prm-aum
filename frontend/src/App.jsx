@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes, useParams } from 'react-router-dom';
 import { rows, useApi } from './lib/api.js';
 import { PublicLayout } from './components/Layout.jsx';
@@ -9,14 +9,56 @@ import Kontak from './pages/Kontak.jsx';
 import Icon from './components/Icon.jsx';
 import Unduhan from './pages/Unduhan.jsx';
 
+const VISI_SENTENCE = 'Menegakkan dan menjunjung tinggi Agama Islam sehingga terwujud masyarakat Islam yang sebenar-benarnya.';
+
 function SectionTitle({ eyebrow, children, link }) { return <div className="section-title"><div><span className="eyebrow">{eyebrow}</span><h2>{children}</h2></div>{link && <Link to={link[0]} className="text-link">{link[1]} →</Link>}</div>; }
 function Card({ item, kind }) {
   const title = item.judul || item.nama || item.nama_kegiatan;
   const image = item.gambar_sampul || item.gambar;
   const target = kind === 'Berita' ? `/berita/${item.slug}` : `/layanan/${item.slug}`;
-  return <article className={`card${kind === 'Layanan' ? ' card-layanan' : ''}`}>{image ? <img className="card-image" src={image} alt="" /> : <div className="card-art"><span>{kind}</span></div>}<div className="card-body"><small>{item.tanggal_terbit ? new Date(item.tanggal_terbit).toLocaleDateString('id-ID', { dateStyle: 'long' }) : kind}</small><h3>{kind === 'Berita' && item.slug ? <Link className="card-title-link" to={target}>{title}</Link> : title}</h3><p>{item.ringkasan || item.keterangan || 'Informasi selengkapnya tersedia di halaman detail.'}</p>{kind === 'Layanan' && item.form_url && <a className="button button-green card-form-link" href={item.form_url} target="_blank" rel="noreferrer">Buka formulir ↗</a>}{(item.slug || (kind === 'Berita' && item.source_url)) && <div className="card-actions">{item.slug && <Link to={target}>Baca selengkapnya →</Link>}{kind === 'Berita' && item.source_url && <a className="text-link" href={item.source_url} target="_blank" rel="noreferrer">Baca sumber berita ↗</a>}</div>}</div></article>;
+  return <article className={`card${kind === 'Layanan' ? ' card-layanan' : ''}`}>{image ? <img className="card-image" src={image} alt="" /> : <div className="card-art"><span>{kind}</span></div>}<div className="card-body"><small>{item.tanggal_terbit ? new Date(item.tanggal_terbit).toLocaleDateString('id-ID', { dateStyle: 'long' }) : kind}</small><h3>{kind === 'Berita' && item.slug ? <Link className="card-title-link" to={target}>{title}</Link> : title}</h3><p>{item.ringkasan || item.keterangan || 'Informasi selengkapnya tersedia di halaman detail.'}</p>{kind === 'Layanan' && item.form_url && <a className="button button-green card-form-link" href={item.form_url} target="_blank" rel="noreferrer">Buka formulir ↗</a>}{(item.slug || (kind === 'Berita' && item.source_url)) && <div className="card-actions">{item.slug && <Link to={target}>{kind === 'Berita' ? 'Baca selengkapnya' : 'Baca selengkapnya →'}</Link>}{kind === 'Berita' && item.source_url && <a className="text-link" href={item.source_url} target="_blank" rel="noreferrer">Baca sumber berita ↗</a>}</div>}</div></article>;
 }
 function Cards({ data, loading, error, kind }) { const items = rows(data); return loading || error || !items.length ? <Status loading={loading} error={error} /> : <div className="cards">{items.map(item => <Card key={item.id} item={item} kind={kind} />)}</div>; }
+function useScrollReveal() {
+  const [node, setNode] = useState(null);
+  const [visible, setVisible] = useState(false);
+  const ref = useCallback(element => setNode(element), []);
+  useEffect(() => {
+    if (!node) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setVisible(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: .15, rootMargin: '0px 0px -40px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node]);
+  return [ref, visible];
+}
+function VisiTyping({ active }) {
+  const [typed, setTyped] = useState('');
+  useEffect(() => {
+    if (!active) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setTyped(VISI_SENTENCE);
+      return undefined;
+    }
+    let index = 0;
+    setTyped('');
+    const timer = window.setInterval(() => {
+      index += 1;
+      setTyped(VISI_SENTENCE.slice(0, index));
+      if (index >= VISI_SENTENCE.length) window.clearInterval(timer);
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return <p className="profil-visi"><span aria-hidden="true">{typed}</span><span className="sr-only">{VISI_SENTENCE}</span></p>;
+}
 function ServiceLinks({ data, loading, error }) {
   const items = rows(data);
   const ikonLayanan = { wakaf: 'hands', 'pendaftaran-ktam-online': 'user-plus', 'simpatisan-dan-volunteer': 'users', 'lowongan-takmir-masjid': 'building', 'surat-keringanan-biaya-sekolah': 'school', 'surat-rekomendasi-kerja': 'check-circle', 'surat-pengabdian-masyarakat': 'heart' };
@@ -25,34 +67,39 @@ function ServiceLinks({ data, loading, error }) {
 }
 function Home({ profile }) {
   const services = useApi('/layanan/'); const news = useApi('/berita/'); const agenda = useApi('/agenda/?waktu=akan-datang');
+  const [layananSectionRef, layananSectionVisible] = useScrollReveal();
+  const [beritaSectionRef, beritaSectionVisible] = useScrollReveal();
+  const [agendaSectionRef, agendaSectionVisible] = useScrollReveal();
   const stats = [1, 2, 3].map(n => [profile?.[`angka_${n}_nilai`], profile?.[`angka_${n}_label`]]).filter(([v,l]) => v || l);
   const agendaPertama = rows(agenda.data)[0];
   const waktuAgenda = agendaPertama ? new Date(agendaPertama.waktu_mulai).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) : '';
-  return <><section className="hero"><div className="hero-foto" aria-hidden="true"><img src={profile?.gambar_utama || '/beranda-kajian.webp'} alt="" fetchPriority="high" /></div><div className="hero-copy"><h1>Pimpinan Ranting Muhammadiyah<br/><em>Jebres Timur</em></h1><p>{profile?.tentang || 'Profil, layanan, kabar, dan agenda organisasi akan ditampilkan di sini.'}</p><div className="hero-actions"><Link className="button button-light" to="/profil">Kenali Kami ↗</Link><Link className="button button-outline" to="/kontak">Hubungi Kami</Link></div></div></section>
+  return <><section className="hero"><div className="hero-foto" aria-hidden="true"><img src={profile?.gambar_utama || '/beranda-kajian.webp'} alt="" fetchPriority="high" /></div><div className="hero-copy"><h1>Pimpinan Ranting Muhammadiyah<br/><em>Jebres Timur</em></h1><p>Muhammadiyah Unggul Berkemajuan.</p><div className="hero-actions"><Link className="button button-light" to="/profil">Kenali Kami</Link><Link className="button button-outline" to="/kontak">Hubungi Kami</Link></div></div></section>
     <main>{stats.length > 0 && <section className="stats">{stats.map(([value,label],i)=><div key={i}><b>{value || '—'}</b><span>{label || 'Informasi'}</span></div>)}</section>}
-    <section className="section"><SectionTitle eyebrow="YANG KAMI SEDIAKAN" link={['/layanan','Semua layanan']}>Layanan & program</SectionTitle><ServiceLinks {...services} data={rows(services.data).slice(0, 4)} /></section>
-    <section className="section section-tint"><SectionTitle eyebrow="BERITA TERBARU" link={['/berita','Semua berita']}>Berita & informasi</SectionTitle><Cards {...news} kind="Berita" /></section>
-    <section className="section agenda-preview"><div><span className="eyebrow">CATAT DI KALENDER</span><h2>Agenda mendatang</h2>{agenda.loading || agenda.error ? <Status {...agenda} /> : agendaPertama ? <p>{agendaPertama.nama_kegiatan} · {waktuAgenda} WIB</p> : <p>Belum ada agenda mendatang.</p>}</div><Link className="button button-green" to="/agenda">Lihat agenda →</Link></section></main></>;
+    <section ref={layananSectionRef} className={`section scroll-reveal${layananSectionVisible ? ' is-visible' : ''}`}><SectionTitle eyebrow="YANG KAMI SEDIAKAN" link={['/layanan','Semua layanan']}>Layanan & program</SectionTitle><ServiceLinks {...services} data={rows(services.data).slice(0, 4)} /></section>
+    <section ref={beritaSectionRef} className={`section section-tint scroll-reveal${beritaSectionVisible ? ' is-visible' : ''}`}><SectionTitle eyebrow="BERITA TERBARU" link={['/berita','Semua berita']}>Berita & informasi</SectionTitle><Cards {...news} kind="Berita" /></section>
+    <section ref={agendaSectionRef} className={`section agenda-preview scroll-reveal${agendaSectionVisible ? ' is-visible' : ''}`}><div><span className="eyebrow">CATAT DI KALENDER</span><h2>Agenda mendatang</h2>{agenda.loading || agenda.error ? <Status {...agenda} /> : agendaPertama ? <p>{agendaPertama.nama_kegiatan} · {waktuAgenda} WIB</p> : <p>Belum ada agenda mendatang.</p>}</div><Link className="button button-green" to="/agenda">Lihat agenda →</Link></section></main></>;
 }
 function ProfilePage({ profile, loading, error }) {
+  const [overviewRef, overviewVisible] = useScrollReveal();
+  const [cardsRef, cardsVisible] = useScrollReveal();
+  const [taskRef, taskVisible] = useScrollReveal();
   if (loading || error || !profile) return <SimplePage title="Profil organisasi" eyebrow="TENTANG KAMI"><Status loading={loading} error={error} empty="Profil belum diisi. Pengurus dapat melengkapinya melalui admin." /><PengurusRingkas /></SimplePage>;
   return <SimplePage title="Profil Organisasi" eyebrow={profile.jenis || 'TENTANG KAMI'}>
-    <section className="profil-overview">
+    <section ref={overviewRef} className={`profil-overview scroll-reveal${overviewVisible ? ' is-visible' : ''}`}>
       <div className="profil-overview-copy">
-        <section><h2>Tentang</h2><p><Isi value={profile.tentang} /></p></section>
         <section><h2>Sejarah</h2><p><Isi value={profile.sejarah} /></p></section>
       </div>
       <aside className="profil-overview-aside" aria-label="Identitas organisasi">
         <img src="/muhammadiyah.svg" alt="Logo Muhammadiyah" />
       </aside>
     </section>
-    <div className="profil-cards">
+    <div ref={cardsRef} className={`profil-cards${cardsVisible ? ' is-visible' : ''}`}>
       <div className="profil-left-stack">
         <section className="profil-card profil-card-visi">
           <div className="profil-card-heading"><span className="profil-card-icon"><Icon name="eye" size={26} /></span><div><span className="profil-card-label">Maksud dan Tujuan · AD Bab III Pasal 6</span><h2>Visi</h2></div></div>
-          <p className="profil-visi">Menegakkan dan menjunjung tinggi Agama Islam sehingga terwujud masyarakat Islam yang sebenar-benarnya.</p>
+          <VisiTyping active={cardsVisible} />
         </section>
-        <section className="profil-card profil-card-task">
+        <section ref={taskRef} className={`profil-card profil-card-task${taskVisible ? ' is-visible' : ''}`}>
           <div className="profil-card-heading"><span className="profil-card-icon"><Icon name="building" size={26} /></span><div><span className="profil-card-label">Peran di Tingkat Ranting · ART Pasal 15</span><h2>Tugas Pokok PRM</h2></div></div>
           <ul>
             <li>Menetapkan kebijakan lokal berdasar arahan pimpinan atas serta keputusan musyawarah ranting.</li>
@@ -154,14 +201,32 @@ function Agenda() {
     <h2 className="agenda-section-title">{title}</h2>
     {result.loading || result.error ? <Status {...result}/> : items.length ? <div className="agenda-cards">{items.map(item => {
       const waktu = new Date(item.waktu_mulai);
-      const bagianJam = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(waktu);
-      const adaJam = Number(bagianJam.find(bagian => bagian.type === 'hour')?.value) !== 0 || Number(bagianJam.find(bagian => bagian.type === 'minute')?.value) !== 0;
-      const tanggal = `${waktu.toLocaleString('id-ID', { dateStyle: 'full', ...(adaJam ? { timeStyle: 'short' } : {}), timeZone: 'Asia/Jakarta' })}${adaJam ? ' WIB' : ''}`;
-      const teksAgenda = teks => /^(?:rapat mingguan|men+yambut datangnya bulan ramadan)\.?$/i.test((teks || '').trim()) ? 'Menyambut datangnya Bulan Ramadan' : teks;
+      const tanggal = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(waktu);
+      const formatJam = nilai => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).format(nilai);
+      const jamMulai = formatJam(waktu);
+      const jam = item.waktu_selesai ? `${jamMulai}\u2013${formatJam(new Date(item.waktu_selesai))} WIB` : `${jamMulai} WIB`;
+      const teksJudulAgenda = teks => /^men+yambut datangnya bulan ramadan\.?$/i.test((teks || '').trim()) ? 'Menyambut datangnya Bulan Ramadan' : teks;
+      const teksKeterangan = teks => {
+        const bersih = (teks || '').trim();
+        return bersih ? bersih[0].toLocaleUpperCase('id-ID') + bersih.slice(1) : '-';
+      };
       const mapsUrl = item.tempat ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.tempat}, Jebres, Surakarta`)}` : '';
+      const tanggalCard = Object.fromEntries(new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }).formatToParts(waktu).map(bagian => [bagian.type, bagian.value]));
       return <article className={`agenda-card${lampauSelesai ? ' agenda-card-past' : ''}`} key={item.id}>
-        <div className="agenda-date"><b>{String(waktu.getDate()).padStart(2, '0')}</b><span>{waktu.toLocaleDateString('id-ID', { month: 'short' })}</span><small>{waktu.getFullYear()}</small></div>
-        <div className="agenda-card-copy"><h3>{teksAgenda(item.nama_kegiatan)}</h3><p className="agenda-card-meta"><span>{tanggal}</span>{item.tempat && <><span aria-hidden="true">·</span><a className="text-link" href={mapsUrl} target="_blank" rel="noreferrer">{item.tempat}</a></>}</p>{item.keterangan && <p className="agenda-card-note">{teksAgenda(item.keterangan)}</p>}</div>
+        <div className="agenda-date"><b>{tanggalCard.day}</b><span>{tanggalCard.month}</span><small>{tanggalCard.year}</small></div>
+        <div className="agenda-card-copy"><h3>{teksJudulAgenda(item.nama_kegiatan)}</h3>
+          <details className={`agenda-info${lampauSelesai ? ' agenda-info-past' : ''}`}>
+            <summary><span className="agenda-info-arrow" aria-hidden="true" />Info selengkapnya</summary>
+            <div className="agenda-info-content">
+              <dl className="agenda-info-list">
+                <div><dt>Hari, tanggal</dt><dd>{item.waktu_mulai ? tanggal : '-'}</dd></div>
+                <div><dt>Waktu</dt><dd>{item.waktu_mulai ? jam : '-'}</dd></div>
+                <div><dt>Tempat</dt><dd>{item.tempat ? <a className="text-link" href={mapsUrl} target="_blank" rel="noreferrer">{item.tempat}</a> : '-'}</dd></div>
+                <div><dt>Keterangan</dt><dd>{teksKeterangan(item.keterangan)}</dd></div>
+              </dl>
+            </div>
+          </details>
+        </div>
       </article>;
     })}</div> : <p className="agenda-empty">Belum ada agenda {lampauSelesai ? 'yang sudah terlaksana' : 'mendatang'}.</p>}
   </section>;

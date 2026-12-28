@@ -4,9 +4,6 @@ import Icon from '../components/Icon.jsx';
 import { Field, Isi, Notice, PageHeader } from '../components/ui.jsx';
 
 const KOSONG = { nama: '', email: '', subjek: '', pesan: '', situs_web: '' };
-const ALAMAT = 'Jl. Ki Hajar Dewantara No.61, Jebres, Kec. Jebres, Kota Surakarta, Jawa Tengah 57126';
-const PETA_ALAMAT = 'https://www.google.com/maps?cid=10725640487741106799&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAF';
-const TELEPON = '083866255728';
 const TOPIK = ['Informasi umum', 'Kerja sama', 'Kritik & saran', 'Amal usaha', 'Lainnya'];
 const MIN = 20;
 const MAKS = 3000;
@@ -22,27 +19,30 @@ function validasi(nilai) {
   return galat;
 }
 
-function InfoKontak({ profile, petaEmbed, petaLink }) {
+function InfoKontak({ profile }) {
+  const telepon = '083866255728';
+  const alamat = 'Masjid Syukur, Jl. Ki Hajar Dewantara No.61, Jebres, Kec. Jebres, Kota Surakarta, Jawa Tengah 57126';
+  const mapsUrl = 'https://www.google.com/maps/place/Masjid+Syukur/@-7.5553649,110.85903,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a171cc4e8272f:0x94d921325c5b2a6f!8m2!3d-7.5553649!4d110.85903!16s%2Fg%2F11b6v645v7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D';
   const baris = [
-    ['pin', 'Alamat', <a key="a" href={PETA_ALAMAT} target="_blank" rel="noreferrer">{ALAMAT}</a>],
-    ['phone', 'Telepon', <span key="t">{TELEPON}</span>],
-    ['mail', 'Email', <Isi key="e" value={profile?.email}><a href={`mailto:${profile?.email}`}>{profile?.email}</a></Isi>],
+    ['pin', 'Alamat', <a key="a" href={mapsUrl} target="_blank" rel="noreferrer">{alamat}</a>],
+    ['phone', 'WhatsApp', <span key="t" className="nomor-kontak">{telepon}</span>],
+    ['mail', 'Email', <a key="e" href="https://mail.google.com/mail/u/0/?fs=1&to=prmjebrestimur@gmail.com&tf=cm" target="_blank" rel="noreferrer">prmjebrestimur@gmail.com</a>],
     ['instagram', 'Instagram', <Isi key="i" value={profile?.instagram}><a href={profile?.instagram} target="_blank" rel="noreferrer">@prm_jebres_timur</a></Isi>],
   ];
   return (
     <aside className="kontak-info">
       <div className="info-kartu">
-        <h2>Informasi Resmi</h2>
+        <h2>Informasi resmi</h2>
         <ul className="info-list">
           {baris.map(([icon, label, isi]) => (
             <li key={label}><span className="info-ikon"><Icon name={icon} size={19} /></span><div><small>{label}</small>{isi}</div></li>
           ))}
         </ul>
       </div>
-      <section className="kontak-peta kontak-peta-aside" aria-label="Peta alamat PRM Jebres Timur">
-        <iframe className="kontak-peta-frame" title="Peta lokasi PRM Jebres Timur di Masjid Syukur" src={petaEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-        <a className="button button-ghost" href={petaLink} target="_blank" rel="noreferrer">Buka di Google Maps <Icon name="external" size={17} /></a>
-      </section>
+      <div className="kontak-map-wrap">
+        <iframe title="Peta Masjid Syukur" src="https://maps.google.com/maps?q=-7.5553649,110.85903&z=17&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+        <a className="text-link" href="https://www.google.com/maps/place/Masjid+Syukur/@-7.5553649,110.85903,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a171cc4e8272f:0x94d921325c5b2a6f!8m2!3d-7.5553649!4d110.85903!16s%2Fg%2F11b6v645v7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noreferrer">Buka di Google Maps <Icon name="external" size={15} /></a>
+      </div>
     </aside>
   );
 }
@@ -89,15 +89,12 @@ export default function Kontak({ profile }) {
   }
 
   const panjang = nilai.pesan.trim().length;
-  const alamat = ALAMAT;
-  const petaEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(alamat)}&output=embed`;
-  const petaLink = PETA_ALAMAT;
   return (
     <>
-      <PageHeader eyebrow="Kontak" title="Kontak Kami" lead="Sampaikan pertanyaan, saran, atau permohonan kerja sama. Pesan tersimpan di sistem dan dibaca langsung oleh admin." />
+      <PageHeader eyebrow="Kontak" title="Kirim pesan" lead="Sampaikan pertanyaan, saran, atau permohonan kerja sama. Pesan tersimpan di sistem dan dibaca langsung oleh admin." />
       <main className="page">
         <div className="kontak-layout">
-          <InfoKontak profile={profile} petaEmbed={petaEmbed} petaLink={petaLink} />
+          <InfoKontak profile={profile} />
           {tahap === 'sukses' ? (
             <div className="kontak-sukses" role="status">
               <span className="sukses-ikon"><Icon name="check" size={32} /></span>
@@ -107,7 +104,7 @@ export default function Kontak({ profile }) {
             </div>
           ) : (
             <form className="form-kontak" onSubmit={kirim} noValidate>
-              <div className="form-head"><h2>Formulir Pesan</h2><p>Kolom bertanda * wajib diisi.</p></div>
+              <div className="form-head"><h2>Formulir pesan</h2><p>Kolom bertanda * wajib diisi.</p></div>
               <div className="field-grid">
                 <Field id="kontak-nama" label="Nama lengkap *" error={galat.nama}>
                   <input id="kontak-nama" name="nama" value={nilai.nama} onChange={ubah} maxLength={120} autoComplete="name" aria-invalid={Boolean(galat.nama)} aria-describedby={describe('nama')} />

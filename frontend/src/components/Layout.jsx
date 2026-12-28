@@ -4,7 +4,7 @@ import Icon from './Icon.jsx';
 import { Isi } from './ui.jsx';
 
 export const MENU = [
-  ['/', 'Beranda'], ['/profil', 'Profil'], ['/kepengurusan', 'Kepengurusan'], ['/amal-usaha', 'Amal Usaha'],
+  ['/', 'Beranda'], ['/profil', 'Profil'], ['/kepengurusan', 'Pimpinan'], ['/amal-usaha', 'Amal Usaha'],
   ['/layanan', 'Layanan'], ['/berita', 'Berita'], ['/agenda', 'Agenda'], ['/unduhan', 'Unduhan'], ['/kontak', 'Kontak'],
 ];
 
@@ -27,7 +27,7 @@ function Header({ profile, theme, onToggleTheme }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <Brand profile={profile} sub={profile?.tagline || 'Informasi organisasi'} />
+        <Brand profile={profile} sub="Muhammadiyah Unggul Berkemajuan" />
         <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="menu-utama" onClick={() => setOpen(value => !value)}>
           <Icon name={open ? 'x' : 'menu'} /><span className="sr-only">{open ? 'Tutup menu' : 'Buka menu'}</span>
         </button>
@@ -55,9 +55,11 @@ function FooterIcon({ name, label }) {
     <button
       type="button"
       className="footer-icon-button"
-      aria-label={`Putar ikon ${label}`}
-      title={`Putar ikon ${label}`}
-      onClick={() => setSpinKey(value => value + 1)}
+      aria-label={`Ikon ${label}`}
+      onPointerDown={() => setSpinKey(value => value + 1)}
+      onKeyDown={event => {
+        if (event.key === 'Enter' || event.key === ' ') setSpinKey(value => value + 1);
+      }}
     >
       <Icon key={spinKey} name={name} size={18} className={spinKey ? 'footer-icon-spin' : undefined} />
     </button>
@@ -82,7 +84,7 @@ function Footer({ profile }) {
         </div>
         <div>
           <h2>Jelajahi</h2>
-          <ul className="footer-links">{[['/profil', 'Profil'], ['/kepengurusan', 'Kepengurusan'], ['/amal-usaha', 'Amal Usaha'], ['/layanan', 'Layanan']].map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
+          <ul className="footer-links">{[['/profil', 'Profil'], ['/kepengurusan', 'Pimpinan'], ['/amal-usaha', 'Amal Usaha'], ['/layanan', 'Layanan']].map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
         </div>
         <div>
           <h2>Informasi</h2>

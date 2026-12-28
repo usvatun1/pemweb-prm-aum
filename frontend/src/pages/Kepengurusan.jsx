@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { rows, useApi } from '../lib/api.js';
 import { KERANGKA_PENGURUS } from '../data/kerangka.js';
@@ -49,6 +50,28 @@ const IKON_JABATAN = [
 ];
 const ikonJabatan = jabatan => IKON_JABATAN.find(([pola]) => pola.test(jabatan.toLowerCase()))?.[1] || 'sitemap';
 
+function useScrollReveal() {
+  const [node, setNode] = useState(null);
+  const [visible, setVisible] = useState(false);
+  const ref = useCallback(element => setNode(element), []);
+  useEffect(() => {
+    if (!node) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setVisible(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: .15, rootMargin: '0px 0px -30px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node]);
+  return [ref, visible];
+}
+
 /** Satu jabatan beserta nama-nama pemegangnya, bernomor seperti di SK. */
 export function KartuKelompok({ grup, varian = '' }) {
   const adaFoto = grup.anggota.some(o => o.foto);
@@ -75,8 +98,9 @@ export function KartuKelompok({ grup, varian = '' }) {
 }
 
 function Bagan({ baris }) {
+  const [baganRef, baganVisible] = useScrollReveal();
   return (
-    <div className="bagan">
+    <div ref={baganRef} className={`bagan${baganVisible ? ' is-visible' : ''}`}>
       {baris.map((t, i) => (
         <div
           key={t.id}
@@ -114,7 +138,8 @@ function MemuatBagan() {
   );
 }
 
-export default function Kepengurusan({ profile }) {
+export default function Kepengurusan() {
+  const [seksiRef, seksiVisible] = useScrollReveal();
   const { data, loading, error } = useApi('/pengurus/');
   const list = rows(data);
   const pakaiKerangka = !loading && !list.length;
@@ -128,8 +153,7 @@ export default function Kepengurusan({ profile }) {
       <PageHeader
         className="banner-compact-bottom"
         eyebrow="Struktur organisasi"
-        title="Kepengurusan"
-        lead={`Susunan kepengurusan ${profile?.nama || 'organisasi'} beserta nama dan jabatan setiap pengurus.`}
+        title="Pimpinan"
       >
         <span className="banner-chip"><Icon name="calendar" size={16} />{periode ? `Periode ${periode}` : 'Periode belum tersedia'}</span>
         <span className="banner-chip"><Icon name="sitemap" size={16} />{list.length ? `${jumlahJabatan} jabatan` : 'Jabatan belum terisi'}</span>
@@ -149,7 +173,7 @@ export default function Kepengurusan({ profile }) {
             {seksi.length > 0 && (
               <section className="seksi" aria-labelledby="judul-seksi-seksi">
                 <div className="judul-seksi"><div><span className="eyebrow">Unsur pelaksana</span><h2 id="judul-seksi-seksi">Seksi-seksi</h2></div></div>
-                <div className="grid-kelompok">{seksi.map(g => <KartuKelompok key={g.kunci} grup={g} />)}</div>
+                <div ref={seksiRef} className={`grid-kelompok grid-seksi${seksiVisible ? ' is-visible' : ''}`}>{seksi.map(g => <KartuKelompok key={g.kunci} grup={g} />)}</div>
               </section>
             )}
           </>
@@ -161,17 +185,18 @@ export default function Kepengurusan({ profile }) {
 
 /** Cuplikan pimpinan harian (ketua, sekretaris, bendahara) untuk halaman Profil. */
 export function PengurusRingkas() {
+  const [cardsRef, cardsVisible] = useScrollReveal();
   const { data, loading } = useApi('/pengurus/');
   const list = rows(data);
   const inti = kelompokkan(list.length ? list : KERANGKA_PENGURUS).filter(g => g.tingkat === 2 || g.tingkat === 3);
   return (
     <section className="seksi">
       <div className="judul-seksi">
-        <div><span className="eyebrow">Kepengurusan Kami</span><h2>Pimpinan harian</h2></div>
+        <div><h2>Pimpinan</h2></div>
         <Link className="text-link" to="/kepengurusan">Lihat struktur lengkap <Icon name="arrow-right" size={16} /></Link>
       </div>
       {loading ? <p className="state">Memuat data…</p> : (
-        <div className="grid-kelompok">{inti.map((g, i) => <KartuKelompok key={g.kunci} grup={g} varian={g.tingkat === 2 && i === 0 ? 'utama' : ''} />)}</div>
+        <div ref={cardsRef} className={`grid-kelompok grid-pimpinan${cardsVisible ? ' is-visible' : ''}`}>{inti.map((g, i) => <KartuKelompok key={g.kunci} grup={g} varian={g.tingkat === 2 && i === 0 ? 'utama' : ''} />)}</div>
       )}
     </section>
   );

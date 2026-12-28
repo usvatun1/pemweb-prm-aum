@@ -51,7 +51,7 @@ Frontend menyediakan beranda, profil, bagan kepengurusan, amal usaha, layanan, b
 | Inovasi HidroponikMu Muhammadiyah Surakarta di Expo CRM Jateng 2026 | [PWM Jawa Tengah](https://pwmjateng.com/hidroponikmu-muhammadiyah-surakarta-expo-crm-jateng-2026/), terbit 12 Agustus 2026; foto disertakan pengguna | 27 Desember 2026 |
 | Cabang Ranting Award 2022 LPCR | [Muhammadiyah.or.id](https://muhammadiyah.or.id/2022/03/cabang-ranting-award-2022-lpcr-selesai-berikut-daftar-para-pemenangnya/), terbit 2 Maret 2022; artikel menyebut PRM Jebres Timur juara 1 kategori vlog; foto disertakan pengguna | 27 Desember 2026 |
 | Berkreasi Memandirikan Cabang dan Ranting Muhammadiyah | [Muhammadiyah Solo](https://muhammadiyahsolo.com/20260216/berkreasi-memandirikan-cabang-dan-ranting-muhammadiyah-14537), terbit 16 Februari 2026; foto disertakan pengguna | 27 Desember 2026 |
-| Tiga agenda kegiatan (Open Recruitment Takmir, Medikal Cek-up, Kids Fun Game) | Nama, tanggal, lokasi, dan waktu Medikal Cek-up diberikan pengguna; jam Open Recruitment dan Kids Fun Game tidak disertakan | 27 Desember 2026 |
+| Tiga agenda kegiatan (Open Recruitment Takmir, Cek Kesehatan Gratis, Kids Fun Game) | Cek Kesehatan Gratis: 1 November 2024, 15.00–16.30 WIB, Masjid Eid Salim Al-Anzi; cek gula darah, kolestrol, dan asam urat | 27 Desember 2026 |
 
 `seed_data` memasukkan susunan pada SK hanya jika tabel pengurus kosong. Perintah `uv run python manage.py seed_data --kerangka` membuat nama pengurus `Xxx` dan kerangka unit amal usaha untuk tata letak. `--ganti` menghapus semua data pengurus beserta file fotonya lalu memasukkan susunan dari SK. Jangan gunakan opsi `--ganti` jika data pengurus yang sudah dimasukkan perlu dipertahankan.
 

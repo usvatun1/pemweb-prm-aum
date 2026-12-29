@@ -39,8 +39,8 @@
 
 | Nama | NIM | Akun GitHub | Kontribusi |
 |---|---|---|---|
-| Usvatun Khsanah | L200240162 | [usvatun1](https://github.com/usvatun1) | Backend dan API, frontend, model/admin, seed data, media, pengujian, Docker, dan GitHub Actions. |
-| Avisa Putri Rosyida | L200240190 | [l200240190-ctrl](https://github.com/l200240190-ctrl) | Tampilan dan konten website, model dan agenda, serta konfigurasi produksi. |
+| Usvatun Khsanah | L200240162 | [usvatun1](https://github.com/usvatun1) | Backend dan API, frontend, model/admin, seed data, media, pengujian, Docker, GitHub Actions, deploy varcel, dan docker deskop. |
+| Avisa Putri Rosyida | L200240190 | [l200240190-ctrl](https://github.com/l200240190-ctrl) | Tampilan dan konten website, backend, frontend, model dan agenda, konfigurasi produksi, serta deploy supabase. |
 
 Rincian kontribusi dirangkum dari riwayat commit repository.
 
